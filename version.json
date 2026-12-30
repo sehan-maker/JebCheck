@@ -1,1 +1,9 @@
-
+{
+  "version": "2.4",
+  "apkUrl": "https://github.com/sehan-maker/JebCheck/releases/latest/download/JebCheck-release.apk",
+  "notes": [
+    "Number size scaling fixed",
+    "Daily & Monthly compare chart added",
+    "Google Sheets auto-sync & reminders ready"
+  ]
+}
