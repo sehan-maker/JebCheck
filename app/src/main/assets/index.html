@@ -8,23 +8,24 @@
 <style>
   :root {
     --bg: #0B0E11;
-    --surface: #13181F;
-    --surface-2: #1A212B;
-    --surface-3: #222B38;
-    --border: rgba(255,255,255,0.08);
+    --surface: #141920;
+    --surface-2: #1B222C;
+    --surface-3: #242E3B;
+    --border: rgba(255,255,255,0.07);
     --text: #F2F5F8;
-    --muted: #8E9AA8;
+    --muted: #8B97A6;
     --accent: #10B981;
-    --accent-soft: rgba(16,185,129,0.14);
+    --accent-soft: rgba(16,185,129,0.15);
     --amber: #F59E0B;
     --amber-soft: rgba(245,158,11,0.15);
     --red: #EF4444;
-    --red-soft: rgba(239,68,68,0.14);
+    --red-soft: rgba(239,68,68,0.15);
     --blue: #3B82F6;
     --blue-soft: rgba(59,130,246,0.15);
-    --shadow: 0 10px 30px rgba(0,0,0,0.35);
+    --purple: #A855F7;
+    --purple-soft: rgba(168,85,247,0.15);
+    --shadow: 0 12px 32px rgba(0,0,0,0.42);
 
-    /* Dynamic Number Scaling Tokens (Normal) */
     --num-hero: 34px;
     --num-card: 18px;
     --num-input: 28px;
@@ -34,14 +35,14 @@
   }
 
   body.light {
-    --bg: #F4F6F8;
+    --bg: #F4F6F9;
     --surface: #FFFFFF;
-    --surface-2: #F0F3F6;
-    --surface-3: #E5EAEF;
-    --border: rgba(15,23,42,0.09);
+    --surface-2: #EEF2F6;
+    --surface-3: #E2E8F0;
+    --border: rgba(15,23,42,0.075);
     --text: #0F172A;
     --muted: #64748B;
-    --shadow: 0 8px 24px rgba(15,23,42,0.08);
+    --shadow: 0 10px 28px rgba(15,23,42,0.10);
   }
 
   body.size-large {
@@ -66,10 +67,14 @@
     box-sizing: border-box;
     -webkit-tap-highlight-color: transparent;
     user-select: none;
+    -webkit-user-select: none;
+    scrollbar-width: none;
   }
+  *::-webkit-scrollbar { display: none; }
 
   input, textarea {
     user-select: text;
+    -webkit-user-select: text;
   }
 
   html, body {
@@ -79,8 +84,10 @@
     height: 100%;
     background: var(--bg);
     color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif;
+    font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans Devanagari", sans-serif;
     overflow: hidden;
+    overscroll-behavior: none;
+    touch-action: manipulation;
   }
 
   .num {
@@ -98,7 +105,7 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    transition: opacity 0.45s ease, visibility 0.45s ease;
+    transition: opacity 0.35s ease, visibility 0.35s ease;
   }
   #splash.hide {
     opacity: 0;
@@ -120,7 +127,7 @@
     stroke-width: 1.5;
     stroke-dasharray: 420;
     stroke-dashoffset: 420;
-    animation: drawText 1.25s ease forwards, fillText 0.45s ease 0.95s forwards;
+    animation: drawText 1.15s ease forwards, fillText 0.4s ease 0.85s forwards;
   }
   .splash-curve {
     fill: none;
@@ -129,17 +136,20 @@
     stroke-linecap: round;
     stroke-dasharray: 220;
     stroke-dashoffset: 220;
-    animation: drawCurve 0.75s ease 0.6s forwards;
+    animation: drawCurve 0.7s ease 0.55s forwards;
   }
   .splash-by {
     margin-top: 10px;
     font-size: 12px;
     letter-spacing: 0.22em;
     text-transform: lowercase;
-    color: #8E9AA8;
+    color: #8B97A6;
     opacity: 0;
-    animation: fadeInUp 0.5s ease 0.9s forwards;
+    animation: fadeInUp 0.45s ease 0.8s forwards;
   }
+  #splash.fast .splash-text { animation: drawText 0.35s ease forwards, fillText 0.2s ease 0.2s forwards; }
+  #splash.fast .splash-curve { animation: drawCurve 0.28s ease 0.15s forwards; }
+  #splash.fast .splash-by { animation: fadeInUp 0.2s ease 0.18s forwards; }
   @keyframes drawText { to { stroke-dashoffset: 0; } }
   @keyframes fillText { to { fill: #F2F5F8; } }
   @keyframes drawCurve { to { stroke-dashoffset: 0; } }
@@ -148,7 +158,7 @@
     to { opacity: 1; transform: translateY(0); }
   }
 
-  /* App Layout */
+  /* App Shell */
   .app-shell {
     display: flex;
     flex-direction: column;
@@ -160,70 +170,85 @@
     background: var(--bg);
   }
 
-  /* Top Header */
+  /* Native Android Top App Bar */
   .topbar {
-    flex: 0 0 auto;
+    flex: 0 0 56px;
+    height: 56px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 12px 16px 10px;
+    padding: 0 14px;
     background: var(--bg);
-    border-bottom: 1px solid var(--border);
     z-index: 20;
   }
-  .brand {
-    display: flex;
+  .profile-chip {
+    display: inline-flex;
     align-items: center;
-    gap: 9px;
+    gap: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 6px 12px 6px 8px;
+    border-radius: 999px;
+    cursor: pointer;
+    max-width: 215px;
+    transition: transform 0.12s ease;
   }
-  .brand-icon {
-    width: 32px;
-    height: 32px;
-    border-radius: 10px;
+  .profile-chip:active { transform: scale(0.96); }
+  .profile-avatar {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
     background: var(--accent-soft);
     color: var(--accent);
     display: flex;
     align-items: center;
     justify-content: center;
     font-weight: 800;
-    font-size: 16px;
+    font-size: 13px;
+    flex-shrink: 0;
   }
-  .brand-name {
-    font-size: 17px;
+  .profile-label {
+    font-size: 14.5px;
     font-weight: 700;
-    letter-spacing: -0.02em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
-  .date-pill {
-    font-size: 11px;
+  .profile-caret {
     color: var(--muted);
-    background: var(--surface);
-    border: 1px solid var(--border);
-    padding: 3px 8px;
-    border-radius: 999px;
+    font-size: 11px;
+    flex-shrink: 0;
   }
   .top-actions {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 7px;
+  }
+  .date-chip {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--muted);
+    padding: 0 4px;
   }
   .icon-btn {
-    height: 34px;
-    min-width: 34px;
+    height: 36px;
+    min-width: 36px;
     padding: 0 10px;
     border-radius: 999px;
-    border: 1px solid var(--border);
+    border: none;
     background: var(--surface);
     color: var(--text);
-    font-size: 12px;
-    font-weight: 600;
+    font-size: 12.5px;
+    font-weight: 700;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
+    transition: transform 0.12s ease, background 0.15s ease;
   }
-  .icon-btn:active { transform: scale(0.95); }
+  .icon-btn:active { transform: scale(0.92); background: var(--surface-2); }
 
-  /* Pager */
+  /* 4-Tab Swipe Pager */
   .pager-viewport {
     flex: 1 1 auto;
     overflow: hidden;
@@ -232,28 +257,29 @@
   }
   .pager-track {
     display: flex;
-    width: 300%;
+    width: 400%;
     height: 100%;
-    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
     will-change: transform;
   }
   .pager-track.dragging { transition: none; }
   .tab-page {
-    width: 33.333333%;
+    width: 25%;
     height: 100%;
     overflow-y: auto;
     overflow-x: hidden;
-    padding: 12px 14px 92px;
+    padding: 6px 14px 96px;
+    overscroll-behavior-y: contain;
     -webkit-overflow-scrolling: touch;
   }
 
-  /* Cards */
+  /* Native Material Surface Cards */
   .card {
     background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 18px;
-    padding: 14px;
+    border-radius: 20px;
+    padding: 15px;
     margin-bottom: 12px;
+    border: 1px solid var(--border);
   }
 
   /* Low Balance Banner */
@@ -263,13 +289,12 @@
     justify-content: space-between;
     gap: 10px;
     background: var(--amber-soft);
-    border: 1px solid rgba(245,158,11,0.35);
     color: var(--amber);
     border-radius: 14px;
-    padding: 9px 12px;
+    padding: 10px 13px;
     margin-bottom: 10px;
     font-size: 12.5px;
-    font-weight: 600;
+    font-weight: 700;
   }
   .low-banner.show { display: flex; }
 
@@ -283,8 +308,8 @@
   .hero-label {
     font-size: 12px;
     color: var(--muted);
-    font-weight: 500;
-    margin-bottom: 4px;
+    font-weight: 600;
+    margin-bottom: 3px;
   }
   .hero-balance {
     font-size: var(--num-hero);
@@ -294,17 +319,17 @@
   }
   .hero-balance.negative { color: var(--red); }
   .add-money-btn {
-    border: 1px solid rgba(16,185,129,0.35);
+    border: none;
     background: var(--accent-soft);
     color: var(--accent);
-    border-radius: 12px;
-    padding: 8px 12px;
+    border-radius: 999px;
+    padding: 8px 13px;
     font-size: 12.5px;
     font-weight: 700;
     cursor: pointer;
     white-space: nowrap;
   }
-  .add-money-btn:active { transform: scale(0.96); }
+  .add-money-btn:active { transform: scale(0.95); }
 
   .split-line {
     margin-top: 8px;
@@ -315,14 +340,9 @@
     flex-wrap: wrap;
     gap: 8px;
   }
-  .split-line strong {
-    color: var(--text);
-    font-weight: 600;
-  }
+  .split-line strong { color: var(--text); font-weight: 700; }
 
-  .progress-wrap {
-    margin-top: 12px;
-  }
+  .progress-wrap { margin-top: 12px; }
   .progress-meta {
     display: flex;
     justify-content: space-between;
@@ -332,7 +352,7 @@
   }
   .progress-track {
     width: 100%;
-    height: 7px;
+    height: 6px;
     border-radius: 999px;
     background: var(--surface-3);
     overflow: hidden;
@@ -354,25 +374,21 @@
     font-size: var(--num-sub);
     color: var(--muted);
   }
-  .summary-strip strong {
-    color: var(--text);
-    font-weight: 700;
-  }
+  .summary-strip strong { color: var(--text); font-weight: 700; }
 
-  /* Entry Card */
+  /* Entry Inputs */
   .amount-box {
     display: flex;
     align-items: center;
     gap: 8px;
     background: var(--surface-2);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 8px 12px;
+    border-radius: 16px;
+    padding: 9px 13px;
     margin-bottom: 10px;
+    border: 1.5px solid transparent;
+    transition: border-color 0.15s ease;
   }
-  .amount-box:focus-within {
-    border-color: var(--accent);
-  }
+  .amount-box:focus-within { border-color: var(--accent); }
   .rupee-sign {
     font-size: var(--num-input);
     font-weight: 800;
@@ -390,15 +406,15 @@
     font-size: var(--num-input);
     font-weight: 800;
   }
-  .amount-input::placeholder { color: var(--muted); opacity: 0.45; }
+  .amount-input::placeholder { color: var(--muted); opacity: 0.4; }
   .clear-btn {
     border: none;
     background: var(--surface-3);
     color: var(--muted);
     font-size: 11.5px;
-    font-weight: 600;
+    font-weight: 700;
     padding: 5px 9px;
-    border-radius: 8px;
+    border-radius: 999px;
     cursor: pointer;
   }
 
@@ -410,15 +426,16 @@
   }
   .recent-pills:empty { display: none; }
   .recent-pill {
-    border: 1px solid var(--border);
+    border: none;
     background: var(--surface-2);
     color: var(--text);
     font-size: 12px;
-    padding: 5px 10px;
+    font-weight: 600;
+    padding: 6px 11px;
     border-radius: 999px;
     cursor: pointer;
   }
-  .recent-pill:active { transform: scale(0.96); }
+  .recent-pill:active { transform: scale(0.95); background: var(--surface-3); }
 
   .entry-row {
     display: flex;
@@ -429,20 +446,20 @@
     flex: 1;
     min-width: 0;
     background: var(--surface-2);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 10px 12px;
+    border: 1.5px solid transparent;
+    border-radius: 14px;
+    padding: 11px 13px;
     color: var(--text);
     font-size: 14px;
     outline: none;
   }
   .note-input:focus { border-color: var(--accent); }
+  .note-input::placeholder { color: var(--muted); opacity: 0.7; }
 
   .mode-toggle {
     display: inline-flex;
     background: var(--surface-2);
-    border: 1px solid var(--border);
-    border-radius: 12px;
+    border-radius: 14px;
     padding: 3px;
     flex-shrink: 0;
   }
@@ -452,39 +469,43 @@
     color: var(--muted);
     font-size: 12.5px;
     font-weight: 700;
-    padding: 7px 11px;
-    border-radius: 9px;
+    padding: 8px 12px;
+    border-radius: 11px;
     cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
   }
   .mode-btn.active {
     background: var(--surface-3);
     color: var(--text);
   }
+  .mode-btn.active.green { background: var(--accent); color: #062218; }
+  .mode-btn.active.amber { background: var(--amber); color: #241400; }
 
   .primary-btn {
     width: 100%;
     border: none;
     background: var(--accent);
-    color: #062218;
+    color: #052016;
     font-size: 14.5px;
     font-weight: 800;
-    padding: 12px;
-    border-radius: 13px;
+    padding: 13px;
+    border-radius: 14px;
     cursor: pointer;
+    transition: transform 0.12s ease;
   }
-  .primary-btn:active { transform: scale(0.985); }
+  .primary-btn:active { transform: scale(0.98); }
 
-  /* Section Heading */
+  /* Section Headings */
   .section-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin: 14px 2px 8px;
-    font-size: 12.5px;
+    margin: 14px 4px 8px;
+    font-size: 12px;
     font-weight: 700;
     color: var(--muted);
     text-transform: uppercase;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.05em;
   }
 
   /* Transaction Rows */
@@ -495,16 +516,14 @@
     gap: 10px;
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 11px 12px;
+    border-radius: 16px;
+    padding: 12px 13px;
     margin-bottom: 8px;
     cursor: pointer;
+    transition: transform 0.12s ease, background 0.15s ease;
   }
-  .tx-item:active { background: var(--surface-2); }
-  .tx-left {
-    min-width: 0;
-    flex: 1;
-  }
+  .tx-item:active { transform: scale(0.985); background: var(--surface-2); }
+  .tx-left { min-width: 0; flex: 1; }
   .tx-note {
     font-size: 14.5px;
     font-weight: 600;
@@ -523,17 +542,21 @@
   .badge {
     font-size: 10.5px;
     font-weight: 700;
-    padding: 2px 6px;
-    border-radius: 6px;
+    padding: 2px 7px;
+    border-radius: 999px;
     background: var(--surface-2);
     color: var(--muted);
   }
   .badge.upi { color: var(--blue); background: var(--blue-soft); }
   .badge.cash { color: var(--amber); background: var(--amber-soft); }
+  .badge.given { color: var(--accent); background: var(--accent-soft); }
+  .badge.taken { color: var(--red); background: var(--red-soft); }
+  .badge.done { color: var(--muted); background: var(--surface-3); }
+
   .tx-right {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     flex-shrink: 0;
   }
   .tx-amount {
@@ -544,57 +567,37 @@
   .tx-amount.income {
     color: var(--accent);
     background: var(--accent-soft);
-    padding: 3px 8px;
-    border-radius: 8px;
+    padding: 3px 9px;
+    border-radius: 999px;
   }
-  .del-btn {
-    width: 32px;
-    height: 32px;
-    border-radius: 9px;
-    border: none;
-    background: transparent;
-    color: var(--muted);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-  }
-  .del-btn:active {
-    background: var(--red-soft);
-    color: var(--red);
-  }
+  .tx-amount.given { color: var(--accent); }
+  .tx-amount.taken { color: var(--red); }
 
   .empty-state {
     text-align: center;
-    padding: 24px 12px;
+    padding: 28px 14px;
     color: var(--muted);
     font-size: 13px;
     background: var(--surface);
-    border: 1px dashed var(--border);
-    border-radius: 14px;
+    border-radius: 18px;
+    border: 1px solid var(--border);
   }
 
-  /* BILL TAB - Upper Half Card */
-  .bill-top-card {
-    padding: 12px;
-  }
+  /* BILL TAB */
+  .bill-top-card { padding: 13px; }
   .bill-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: 6px;
     margin-bottom: 10px;
   }
-  .month-nav {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
+  .month-nav { display: flex; align-items: center; gap: 4px; }
   .nav-arrow {
     width: 30px;
     height: 30px;
-    border-radius: 9px;
-    border: 1px solid var(--border);
+    border-radius: 50%;
+    border: none;
     background: var(--surface-2);
     color: var(--text);
     font-size: 16px;
@@ -604,18 +607,22 @@
     align-items: center;
     justify-content: center;
   }
+  .nav-arrow:active { transform: scale(0.92); }
   .month-label {
-    font-size: 14.5px;
+    font-size: 14px;
     font-weight: 700;
-    min-width: 82px;
+    min-width: 74px;
     text-align: center;
   }
-
+  .bill-header-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
   .seg-toggle {
     display: inline-flex;
     background: var(--surface-2);
-    border: 1px solid var(--border);
-    border-radius: 10px;
+    border-radius: 999px;
     padding: 2px;
   }
   .seg-btn {
@@ -625,41 +632,28 @@
     font-size: 11.5px;
     font-weight: 700;
     padding: 5px 10px;
-    border-radius: 8px;
+    border-radius: 999px;
     cursor: pointer;
   }
   .seg-btn.active {
     background: var(--accent);
-    color: #062218;
+    color: #052016;
   }
 
-  .upper-stage {
-    min-height: 224px;
-  }
-
-  /* Calendar */
+  .upper-stage { min-height: 218px; }
   .cal-weekdays {
     display: grid;
     grid-template-columns: repeat(7, 1fr);
     gap: 4px;
     margin-bottom: 4px;
   }
-  .cal-wd {
-    text-align: center;
-    font-size: 10.5px;
-    font-weight: 700;
-    color: var(--muted);
-  }
-  .cal-grid {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    gap: 4px;
-  }
+  .cal-wd { text-align: center; font-size: 10.5px; font-weight: 700; color: var(--muted); }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
   .cal-cell {
     height: 36px;
-    border-radius: 9px;
+    border-radius: 10px;
     background: var(--surface-2);
-    border: 1px solid transparent;
+    border: 1.5px solid transparent;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -667,30 +661,14 @@
     cursor: pointer;
     padding: 2px;
   }
-  .cal-cell.empty {
-    background: transparent;
-    pointer-events: none;
-  }
+  .cal-cell.empty { background: transparent; pointer-events: none; }
   .cal-cell.has-spend-1 { background: rgba(16,185,129,0.12); }
   .cal-cell.has-spend-2 { background: rgba(16,185,129,0.24); }
   .cal-cell.has-spend-3 { background: rgba(16,185,129,0.38); }
   .cal-cell.today { border-color: var(--accent); }
-  .cal-cell.selected {
-    border-color: var(--text);
-    box-shadow: inset 0 0 0 1px var(--text);
-  }
-  .cal-day {
-    font-size: 11.5px;
-    font-weight: 700;
-    line-height: 1.1;
-  }
-  .cal-amt {
-    font-size: var(--num-cal);
-    color: var(--accent);
-    font-weight: 700;
-    line-height: 1.1;
-    margin-top: 1px;
-  }
+  .cal-cell.selected { border-color: var(--text); }
+  .cal-day { font-size: 11.5px; font-weight: 700; line-height: 1.1; }
+  .cal-amt { font-size: var(--num-cal); color: var(--accent); font-weight: 700; line-height: 1.1; margin-top: 1px; }
 
   .filter-chip-bar {
     display: none;
@@ -699,8 +677,8 @@
     justify-content: space-between;
     background: var(--accent-soft);
     color: var(--accent);
-    border-radius: 10px;
-    padding: 6px 10px;
+    border-radius: 12px;
+    padding: 7px 11px;
     font-size: 12px;
     font-weight: 700;
   }
@@ -714,7 +692,6 @@
     font-size: 13px;
   }
 
-  /* Chart */
   .chart-controls {
     display: flex;
     align-items: center;
@@ -723,25 +700,20 @@
     margin-bottom: 8px;
   }
   .compare-btn {
-    border: 1px solid var(--border);
+    border: none;
     background: var(--surface-2);
     color: var(--muted);
     font-size: 11.5px;
     font-weight: 700;
-    padding: 5px 10px;
-    border-radius: 9px;
+    padding: 6px 11px;
+    border-radius: 999px;
     cursor: pointer;
   }
-  .compare-btn.active {
-    background: var(--blue-soft);
-    border-color: rgba(59,130,246,0.45);
-    color: var(--blue);
-  }
+  .compare-btn.active { background: var(--blue-soft); color: var(--blue); }
   .chart-readout {
     background: var(--surface-2);
-    border: 1px solid var(--border);
-    border-radius: 11px;
-    padding: 7px 10px;
+    border-radius: 12px;
+    padding: 8px 11px;
     font-size: 12px;
     margin-bottom: 8px;
     min-height: 36px;
@@ -753,9 +725,9 @@
   }
   .chart-svg-wrap {
     width: 100%;
-    height: 132px;
+    height: 130px;
     background: var(--surface-2);
-    border-radius: 12px;
+    border-radius: 14px;
     padding: 8px 6px 4px;
     overflow: hidden;
   }
@@ -767,24 +739,28 @@
     color: var(--muted);
   }
 
-  /* 3-Pill Summary */
   .pill-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 8px;
     margin-bottom: 6px;
   }
+  .pill-grid.two {
+    grid-template-columns: 1fr 1fr;
+    margin-bottom: 10px;
+  }
   .stat-pill {
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 10px;
+    border-radius: 16px;
+    padding: 11px 12px;
   }
   .stat-label {
     font-size: 10.5px;
     font-weight: 700;
     color: var(--muted);
     text-transform: uppercase;
+    letter-spacing: 0.03em;
   }
   .stat-val {
     margin-top: 4px;
@@ -800,11 +776,11 @@
     margin: 2px 4px 10px;
   }
 
-  /* Search & Filter Bar */
+  /* Search & Filters */
   .search-filter-card {
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 14px;
+    border-radius: 16px;
     padding: 10px;
     margin-bottom: 10px;
   }
@@ -813,9 +789,8 @@
     align-items: center;
     gap: 8px;
     background: var(--surface-2);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 7px 10px;
+    border-radius: 12px;
+    padding: 8px 11px;
     margin-bottom: 8px;
   }
   .search-row input {
@@ -826,26 +801,18 @@
     font-size: 13.5px;
     outline: none;
   }
-  .filter-pills {
-    display: flex;
-    gap: 6px;
-    flex-wrap: wrap;
-  }
+  .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
   .f-pill {
-    border: 1px solid var(--border);
+    border: none;
     background: var(--surface-2);
     color: var(--muted);
     font-size: 12px;
     font-weight: 700;
-    padding: 5px 11px;
+    padding: 6px 12px;
     border-radius: 999px;
     cursor: pointer;
   }
-  .f-pill.active {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: #062218;
-  }
+  .f-pill.active { background: var(--accent); color: #052016; }
   .filter-status {
     display: none;
     margin-top: 8px;
@@ -871,41 +838,140 @@
     justify-content: space-between;
     align-items: center;
     margin: 12px 4px 6px;
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 700;
     color: var(--muted);
   }
-  .day-group-total {
-    font-size: var(--num-sub);
-    color: var(--text);
-  }
+  .day-group-total { font-size: var(--num-sub); color: var(--text); }
 
-  /* Settings */
-  .set-title {
-    font-size: 13px;
-    font-weight: 800;
-    color: var(--accent);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+  /* Udhari Tab Specific */
+  .udhari-top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     margin-bottom: 10px;
   }
-  .set-row {
+  .page-heading {
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .udhari-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 13px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: transform 0.12s ease;
+  }
+  .udhari-card:active { transform: scale(0.985); }
+  .udhari-card-top {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    padding: 9px 0;
-    border-bottom: 1px solid var(--border);
   }
-  .set-row:last-child { border-bottom: none; padding-bottom: 0; }
-  .set-info { flex: 1; min-width: 0; }
-  .set-label { font-size: 14px; font-weight: 600; }
-  .set-desc { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .udhari-card-sub {
+    margin-top: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .fab {
+    position: fixed;
+    right: max(16px, calc(50% - 244px));
+    bottom: 80px;
+    height: 52px;
+    padding: 0 18px;
+    border-radius: 16px;
+    border: none;
+    background: var(--accent);
+    color: #052016;
+    font-size: 14px;
+    font-weight: 800;
+    display: none;
+    align-items: center;
+    gap: 7px;
+    box-shadow: 0 8px 22px rgba(16,185,129,0.35);
+    cursor: pointer;
+    z-index: 25;
+  }
+  .fab.show { display: inline-flex; }
+  .fab:active { transform: scale(0.95); }
+
+  /* Native Android Settings List */
+  .set-group-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin: 14px 6px 7px;
+  }
+  .set-group-title:first-child { margin-top: 4px; }
+  .set-group {
+    background: var(--surface);
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    margin-bottom: 10px;
+  }
+  .native-row {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 13px 14px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    transition: background 0.12s ease;
+  }
+  .native-row:last-child { border-bottom: none; }
+  .native-row.clickable:active { background: var(--surface-2); }
+  .row-ico {
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background: var(--surface-2);
+    color: var(--text);
+  }
+  .row-ico.emerald { background: var(--accent-soft); color: var(--accent); }
+  .row-ico.blue { background: var(--blue-soft); color: var(--blue); }
+  .row-ico.amber { background: var(--amber-soft); color: var(--amber); }
+  .row-ico.purple { background: var(--purple-soft); color: var(--purple); }
+  .row-ico.red { background: var(--red-soft); color: var(--red); }
+
+  .row-body { flex: 1; min-width: 0; }
+  .row-title { font-size: 14.5px; font-weight: 600; line-height: 1.25; }
+  .row-sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .row-end {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+  .chevron { font-size: 18px; color: var(--muted); line-height: 1; }
 
   .switch {
     position: relative;
-    width: 44px;
-    height: 24px;
+    width: 46px;
+    height: 26px;
     flex-shrink: 0;
   }
   .switch input { opacity: 0; width: 0; height: 0; }
@@ -920,8 +986,8 @@
   .slider:before {
     content: "";
     position: absolute;
-    width: 18px;
-    height: 18px;
+    width: 20px;
+    height: 20px;
     left: 3px;
     top: 3px;
     border-radius: 50%;
@@ -931,73 +997,20 @@
   .switch input:checked + .slider { background: var(--accent); }
   .switch input:checked + .slider:before { transform: translateX(20px); }
 
-  .set-input {
-    width: 100%;
+  .inline-input {
+    width: 82px;
     background: var(--surface-2);
-    border: 1px solid var(--border);
+    border: none;
     border-radius: 10px;
-    padding: 9px 11px;
+    padding: 7px 8px;
     color: var(--text);
     font-size: 13px;
+    font-weight: 700;
+    text-align: center;
     outline: none;
-    margin-top: 6px;
-  }
-  .set-input.inline-sm {
-    width: 96px;
-    margin-top: 0;
-    padding: 6px 8px;
-    text-align: center;
-    font-weight: 700;
   }
 
-  .btn-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    margin-top: 10px;
-  }
-  .sec-btn {
-    border: 1px solid var(--border);
-    background: var(--surface-2);
-    color: var(--text);
-    font-size: 12.5px;
-    font-weight: 700;
-    padding: 10px;
-    border-radius: 11px;
-    cursor: pointer;
-  }
-  .sec-btn:active { transform: scale(0.97); }
-  .sec-btn.accent {
-    background: var(--accent-soft);
-    border-color: rgba(16,185,129,0.35);
-    color: var(--accent);
-  }
-  .sec-btn.danger {
-    background: var(--red-soft);
-    border-color: rgba(239,68,68,0.35);
-    color: var(--red);
-  }
-
-  .status-pill {
-    font-size: 11px;
-    font-weight: 700;
-    padding: 3px 8px;
-    border-radius: 999px;
-    background: var(--surface-2);
-    color: var(--muted);
-  }
-  .status-pill.ok { background: var(--accent-soft); color: var(--accent); }
-  .status-pill.warn { background: var(--amber-soft); color: var(--amber); }
-
-  .footer-credit {
-    text-align: center;
-    font-size: 12px;
-    color: var(--muted);
-    padding: 10px 0 6px;
-    letter-spacing: 0.04em;
-  }
-
-  /* Bottom Nav */
+  /* Native Material 3 Bottom Navigation */
   .bottom-nav {
     position: fixed;
     bottom: 0;
@@ -1005,12 +1018,13 @@
     transform: translateX(-50%);
     width: 100%;
     max-width: 520px;
-    height: 62px;
+    height: 66px;
     background: var(--surface);
     border-top: 1px solid var(--border);
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     z-index: 30;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
   }
   .nav-btn {
     border: none;
@@ -1021,27 +1035,30 @@
     align-items: center;
     justify-content: center;
     gap: 3px;
-    font-size: 11.5px;
+    font-size: 11px;
     font-weight: 700;
     cursor: pointer;
-    position: relative;
+  }
+  .nav-pill {
+    width: 52px;
+    height: 28px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.18s ease, color 0.18s ease;
   }
   .nav-btn.active { color: var(--accent); }
-  .nav-btn.active::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    width: 28px;
-    height: 3px;
-    border-radius: 0 0 4px 4px;
-    background: var(--accent);
+  .nav-btn.active .nav-pill {
+    background: var(--accent-soft);
+    color: var(--accent);
   }
 
-  /* Modals */
+  /* Native Bottom Sheets */
   .modal-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(0,0,0,0.68);
+    background: rgba(0,0,0,0.62);
     display: none;
     align-items: flex-end;
     justify-content: center;
@@ -1052,12 +1069,23 @@
     width: 100%;
     max-width: 520px;
     background: var(--surface);
-    border-top-left-radius: 22px;
-    border-top-right-radius: 22px;
-    border-top: 1px solid var(--border);
-    padding: 16px 16px 24px;
+    border-top-left-radius: 26px;
+    border-top-right-radius: 26px;
+    padding: 10px 16px 24px;
     max-height: 88dvh;
     overflow-y: auto;
+    animation: sheetUp 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes sheetUp {
+    from { transform: translateY(28px); opacity: 0.7; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  .sheet-handle {
+    width: 38px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--surface-3);
+    margin: 0 auto 12px;
   }
   .modal-head {
     display: flex;
@@ -1065,19 +1093,167 @@
     justify-content: space-between;
     margin-bottom: 14px;
   }
-  .modal-title { font-size: 16px; font-weight: 800; }
+  .modal-title { font-size: 16.5px; font-weight: 800; }
   .close-x {
-    width: 30px;
-    height: 30px;
+    width: 32px;
+    height: 32px;
     border-radius: 50%;
     border: none;
     background: var(--surface-2);
     color: var(--text);
-    font-size: 16px;
+    font-size: 15px;
     cursor: pointer;
   }
 
-  /* Force Update Overlay */
+  .btn-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .sec-btn {
+    border: none;
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 700;
+    padding: 11px 12px;
+    border-radius: 13px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .sec-btn:active { transform: scale(0.97); }
+  .sec-btn.accent { background: var(--accent-soft); color: var(--accent); }
+  .sec-btn.blue { background: var(--blue-soft); color: var(--blue); }
+  .sec-btn.danger { background: var(--red-soft); color: var(--red); }
+
+  .toggle-row-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--surface-2);
+    border-radius: 14px;
+    padding: 11px 13px;
+    margin-bottom: 10px;
+  }
+
+  .prof-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px;
+    border-radius: 14px;
+    background: var(--surface-2);
+    margin-bottom: 8px;
+    cursor: pointer;
+    border: 1.5px solid transparent;
+  }
+  .prof-item.active { border-color: var(--accent); background: var(--accent-soft); }
+
+  .hist-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 11px;
+    border-radius: 12px;
+    background: var(--surface-2);
+    margin-bottom: 6px;
+    font-size: 12.5px;
+  }
+
+  .snap-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 11px 12px;
+    border-radius: 13px;
+    background: var(--surface-2);
+    margin-bottom: 7px;
+    cursor: pointer;
+  }
+  .snap-item:active { background: var(--surface-3); }
+
+  /* First-Start Onboarding Overlay */
+  #onboardingOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9000;
+    background: var(--bg);
+    display: none;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 24px 20px 28px;
+    max-width: 520px;
+    margin: 0 auto;
+  }
+  #onboardingOverlay.open { display: flex; }
+  .ob-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .ob-skip {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 13.5px;
+    font-weight: 700;
+    padding: 6px 10px;
+    cursor: pointer;
+  }
+  .ob-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 12px 6px;
+  }
+  .ob-art {
+    width: 108px;
+    height: 108px;
+    border-radius: 30px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 24px;
+  }
+  .ob-title {
+    font-size: 23px;
+    font-weight: 800;
+    margin: 0 0 10px;
+    letter-spacing: -0.02em;
+  }
+  .ob-text {
+    font-size: 14.5px;
+    color: var(--muted);
+    line-height: 1.55;
+    max-width: 310px;
+    margin: 0;
+  }
+  .ob-dots {
+    display: flex;
+    justify-content: center;
+    gap: 7px;
+    margin-bottom: 18px;
+  }
+  .ob-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--surface-3);
+    transition: width 0.2s ease, background 0.2s ease;
+  }
+  .ob-dot.active { width: 24px; background: var(--accent); }
+
+  /* Force Update Gate */
   #forceUpdateGate {
     position: fixed;
     inset: 0;
@@ -1095,7 +1271,7 @@
     max-width: 380px;
     background: var(--surface);
     border: 1px solid rgba(16,185,129,0.4);
-    border-radius: 22px;
+    border-radius: 24px;
     padding: 22px 18px;
     box-shadow: var(--shadow);
   }
@@ -1109,20 +1285,10 @@
     border-radius: 999px;
     margin-bottom: 10px;
   }
-  .update-title {
-    font-size: 20px;
-    font-weight: 800;
-    margin: 0 0 6px;
-  }
-  .update-sub {
-    font-size: 13px;
-    color: var(--muted);
-    margin: 0 0 14px;
-    line-height: 1.45;
-  }
+  .update-title { font-size: 20px; font-weight: 800; margin: 0 0 6px; }
+  .update-sub { font-size: 13px; color: var(--muted); margin: 0 0 14px; line-height: 1.45; }
   .update-notes {
     background: var(--surface-2);
-    border: 1px solid var(--border);
     border-radius: 14px;
     padding: 12px 14px 12px 26px;
     margin: 0 0 16px;
@@ -1134,28 +1300,27 @@
   .update-test-close {
     width: 100%;
     margin-top: 8px;
-    border: 1px solid var(--border);
-    background: transparent;
+    border: none;
+    background: var(--surface-2);
     color: var(--muted);
     font-size: 12.5px;
     font-weight: 700;
-    padding: 9px;
-    border-radius: 11px;
+    padding: 10px;
+    border-radius: 12px;
     cursor: pointer;
     display: none;
   }
 
-  /* Toast */
+  /* Native Android Snackbar Toast */
   #toast {
     position: fixed;
     left: 50%;
-    bottom: 74px;
+    bottom: 78px;
     transform: translate(-50%, 16px);
-    background: #18202B;
+    background: #1C2430;
     color: #F8FAFC;
-    border: 1px solid rgba(255,255,255,0.12);
-    padding: 10px 14px;
-    border-radius: 13px;
+    padding: 11px 15px;
+    border-radius: 14px;
     font-size: 13px;
     font-weight: 600;
     display: flex;
@@ -1164,7 +1329,7 @@
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.2s ease, transform 0.2s ease;
-    z-index: 200;
+    z-index: 9800;
     box-shadow: var(--shadow);
     max-width: 92vw;
   }
@@ -1176,7 +1341,7 @@
   .undo-btn {
     border: none;
     background: var(--accent);
-    color: #062218;
+    color: #052016;
     font-size: 12px;
     font-weight: 800;
     padding: 4px 10px;
@@ -1196,12 +1361,34 @@
   <div class="splash-by">by sehan</div>
 </div>
 
+<!-- First-Start Interactive Guide -->
+<div id="onboardingOverlay">
+  <div class="ob-top">
+    <span style="font-weight:800;font-size:15px;color:var(--accent);">JebCheck</span>
+    <button class="ob-skip" onclick="finishOnboarding()" data-i18n="skip">Skip</button>
+  </div>
+  <div class="ob-body">
+    <div class="ob-art" id="obArt"></div>
+    <h2 class="ob-title" id="obTitle"></h2>
+    <p class="ob-text" id="obText"></p>
+    <button class="sec-btn accent" id="obVaultBtn" style="display:none;margin-top:18px;padding:11px 18px;" onclick="pickVaultFromOnboarding()" data-i18n="setSafeFolder">Set Safe Folder</button>
+  </div>
+  <div>
+    <div class="ob-dots">
+      <div class="ob-dot active" id="obDot0"></div>
+      <div class="ob-dot" id="obDot1"></div>
+      <div class="ob-dot" id="obDot2"></div>
+    </div>
+    <button class="primary-btn" id="obNextBtn" onclick="nextOnboardingStep()">Next</button>
+  </div>
+</div>
+
 <!-- Mandatory Force-Update Gate -->
 <div id="forceUpdateGate" role="dialog" aria-modal="true">
   <div class="update-card">
     <div class="update-badge" id="updBadge">UPDATE REQUIRED</div>
     <h2 class="update-title" id="updTitle">New Update Available</h2>
-    <p class="update-sub" id="updSub">Please update JebCheck to continue using the app.</p>
+    <p class="update-sub" id="updSub">Please update JebCheck to continue.</p>
     <ul class="update-notes" id="updNotes"></ul>
     <button class="primary-btn" id="updActionBtn" onclick="triggerApkUpdate()">Update Now</button>
     <button class="update-test-close" id="updTestClose" onclick="closeTestUpdateCard()">Close Preview</button>
@@ -1209,31 +1396,31 @@
 </div>
 
 <div class="app-shell">
-  <!-- Header -->
+  <!-- Native Top Bar -->
   <header class="topbar">
-    <div class="brand">
-      <div class="brand-icon">₹</div>
-      <div class="brand-name">JebCheck</div>
-      <div class="date-pill" id="headerDate">--</div>
-    </div>
+    <button class="profile-chip" onclick="openProfileSheet()">
+      <span class="profile-avatar" id="headerProfAvatar">P</span>
+      <span class="profile-label" id="headerProfName">Personal</span>
+      <span class="profile-caret">▾</span>
+    </button>
     <div class="top-actions">
+      <span class="date-chip" id="headerDate">--</span>
       <button class="icon-btn" id="langBtn" onclick="toggleLang()">EN</button>
       <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" aria-label="Theme">☾</button>
     </div>
   </header>
 
-  <!-- Swipeable Pager -->
+  <!-- 4-Tab Swipeable Pager -->
   <main class="pager-viewport" id="pagerViewport">
     <div class="pager-track" id="pagerTrack">
 
       <!-- TAB 0: HOME -->
       <section class="tab-page" id="pageHome">
         <div class="low-banner" id="lowBalBanner">
-          <span id="lowBalText">Low balance warning</span>
-          <button class="add-money-btn" style="padding:4px 9px;font-size:11px;" onclick="openAddMoneyModal()" data-i18n="addMoneyBtn">+ Add</button>
+          <span id="lowBalText">Low balance</span>
+          <button class="add-money-btn" style="padding:5px 10px;font-size:11.5px;" onclick="openAddMoneyModal()" data-i18n="addShort">+ Add</button>
         </div>
 
-        <!-- Remaining Money Hero Card -->
         <div class="card">
           <div class="hero-top">
             <div>
@@ -1265,7 +1452,7 @@
           </div>
         </div>
 
-        <!-- 2-Second Expense Entry Card -->
+        <!-- 2-Second Expense Entry -->
         <div class="card">
           <div class="amount-box">
             <span class="rupee-sign">₹</span>
@@ -1286,7 +1473,6 @@
           <button class="primary-btn" onclick="addExpense()" data-i18n="addExpenseBtn">+ Add Expense</button>
         </div>
 
-        <!-- Today's Entries -->
         <div class="section-head">
           <span data-i18n="todayEntries">Today's Entries</span>
           <span class="num" id="todayCount">0</span>
@@ -1296,7 +1482,6 @@
 
       <!-- TAB 1: BILL / HISAB -->
       <section class="tab-page" id="pageBill">
-        <!-- Upper Half: Calendar / Chart Alternative -->
         <div class="card bill-top-card">
           <div class="bill-header">
             <div class="month-nav">
@@ -1304,14 +1489,22 @@
               <div class="month-label" id="billMonthLabel">Dec 2026</div>
               <button class="nav-arrow" onclick="changeBillMonth(1)">›</button>
             </div>
-            <div class="seg-toggle">
-              <button class="seg-btn active" id="viewCalBtn" onclick="setBillView('calendar')" data-i18n="calendar">Calendar</button>
-              <button class="seg-btn" id="viewChartBtn" onclick="setBillView('chart')" data-i18n="chart">Chart</button>
+            <div class="bill-header-right">
+              <div class="seg-toggle">
+                <button class="seg-btn active" id="viewCalBtn" onclick="setBillView('calendar')" data-i18n="calendar">Cal</button>
+                <button class="seg-btn" id="viewChartBtn" onclick="setBillView('chart')" data-i18n="chart">Chart</button>
+              </div>
+              <button class="icon-btn" style="height:30px;min-width:30px;padding:0 8px;background:var(--accent-soft);color:var(--accent);" onclick="openExportHisabSheet()" aria-label="Export">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+                  <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path>
+                  <polyline points="16 6 12 2 8 6"></polyline>
+                  <line x1="12" y1="2" x2="12" y2="15"></line>
+                </svg>
+              </button>
             </div>
           </div>
 
           <div class="upper-stage">
-            <!-- Calendar View -->
             <div id="calendarPane">
               <div class="cal-weekdays" id="calWeekdays"></div>
               <div class="cal-grid" id="calGrid"></div>
@@ -1321,7 +1514,6 @@
               </div>
             </div>
 
-            <!-- Chart View -->
             <div id="chartPane" style="display:none;">
               <div class="chart-controls">
                 <div class="seg-toggle">
@@ -1338,7 +1530,6 @@
           </div>
         </div>
 
-        <!-- 3-Pill Summary -->
         <div class="pill-grid">
           <div class="stat-pill">
             <div class="stat-label" data-i18n="added">Added</div>
@@ -1355,7 +1546,6 @@
         </div>
         <div class="cf-note num" id="billCarryNote"></div>
 
-        <!-- Search & Filter Bar -->
         <div class="search-filter-card">
           <div class="search-row">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--muted);flex-shrink:0;">
@@ -1376,20 +1566,65 @@
           </div>
         </div>
 
-        <!-- Grouped Entries -->
         <div id="billList"></div>
       </section>
 
-      <!-- TAB 2: SETTINGS -->
-      <section class="tab-page" id="pageSettings">
-        <!-- Display & Logic -->
-        <div class="card">
-          <div class="set-title" data-i18n="displayPrefs">Display & Preferences</div>
+      <!-- TAB 2: UDHARI -->
+      <section class="tab-page" id="pageUdhari">
+        <div class="udhari-top-bar">
+          <div class="page-heading" data-i18n="udhariTitle">Udhari</div>
+          <button class="icon-btn" style="background:var(--accent-soft);color:var(--accent);padding:0 12px;gap:5px;" onclick="openExportUdhariSheet()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+              <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path>
+              <polyline points="16 6 12 2 8 6"></polyline>
+              <line x1="12" y1="2" x2="12" y2="15"></line>
+            </svg>
+            <span data-i18n="shareBtn">Share</span>
+          </button>
+        </div>
 
-          <div class="set-row">
-            <div class="set-info">
-              <div class="set-label" data-i18n="numberSize">Number Size</div>
-              <div class="set-desc" data-i18n="numberSizeDesc">Scale balance & entry numbers</div>
+        <div class="pill-grid two">
+          <div class="stat-pill">
+            <div class="stat-label" data-i18n="toReceive">Lena Hai (Diya)</div>
+            <div class="stat-val green num" id="udhariReceiveTotal">₹0</div>
+          </div>
+          <div class="stat-pill">
+            <div class="stat-label" data-i18n="toPay">Dena Hai (Liya)</div>
+            <div class="stat-val red num" id="udhariPayTotal">₹0</div>
+          </div>
+        </div>
+
+        <div class="search-filter-card">
+          <div class="search-row">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--muted);flex-shrink:0;">
+              <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="text" id="udhariSearchInput" placeholder="Search name, note or amount..." oninput="onUdhariSearch()">
+            <button class="clear-btn" id="udhariSearchClear" style="display:none;" onclick="clearUdhariSearch()">✕</button>
+          </div>
+          <div class="filter-pills">
+            <button class="f-pill active" id="ufltAll" onclick="setUdhariFilter('all')" data-i18n="all">All</button>
+            <button class="f-pill" id="ufltGiven" onclick="setUdhariFilter('given')" data-i18n="lenaHai">Lena Hai</button>
+            <button class="f-pill" id="ufltTaken" onclick="setUdhariFilter('taken')" data-i18n="denaHai">Dena Hai</button>
+            <button class="f-pill" id="ufltSettled" onclick="setUdhariFilter('settled')" data-i18n="settled">Settled</button>
+          </div>
+        </div>
+
+        <div id="udhariList"></div>
+      </section>
+
+      <!-- TAB 3: NATIVE SETTINGS -->
+      <section class="tab-page" id="pageSettings">
+        <div class="set-group-title" data-i18n="appearance">Appearance</div>
+        <div class="set-group">
+          <div class="native-row">
+            <div class="row-ico emerald">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                <path d="M4 7V4h16v3M9 20h6M12 4v16"></path>
+              </svg>
+            </div>
+            <div class="row-body">
+              <div class="row-title" data-i18n="numberSize">Number Size</div>
             </div>
             <div class="seg-toggle">
               <button class="seg-btn active" id="szNormal" onclick="setNumberSize('normal')">N</button>
@@ -1398,10 +1633,32 @@
             </div>
           </div>
 
-          <div class="set-row">
-            <div class="set-info">
-              <div class="set-label" data-i18n="carryForward">Monthly Carry-Forward</div>
-              <div class="set-desc" data-i18n="carryForwardDesc">Carry leftover balance to next month</div>
+          <div class="native-row">
+            <div class="row-ico purple">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+              </svg>
+            </div>
+            <div class="row-body">
+              <div class="row-title" data-i18n="splashTiming">Splash Timing</div>
+            </div>
+            <div class="seg-toggle">
+              <button class="seg-btn active" id="spNormal" onclick="setSplashSpeed('normal')" data-i18n="normal">Normal</button>
+              <button class="seg-btn" id="spFast" onclick="setSplashSpeed('fast')" data-i18n="fast">Fast</button>
+              <button class="seg-btn" id="spOff" onclick="setSplashSpeed('off')" data-i18n="off">Off</button>
+            </div>
+          </div>
+
+          <div class="native-row">
+            <div class="row-ico blue">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                <polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+                <polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+              </svg>
+            </div>
+            <div class="row-body">
+              <div class="row-title" data-i18n="carryForward">Carry-Forward</div>
+              <div class="row-sub" data-i18n="carryForwardShort">Roll leftover into next month</div>
             </div>
             <label class="switch">
               <input type="checkbox" id="carryForwardToggle" onchange="toggleCarryForward()">
@@ -1410,145 +1667,212 @@
           </div>
         </div>
 
-        <!-- Offline Notifications -->
-        <div class="card">
-          <div class="set-title" data-i18n="remindersTitle">Smart Offline Reminders</div>
-
-          <div class="set-row">
-            <div class="set-info">
-              <div class="set-label" data-i18n="nightNudge">Daily Night Nudge</div>
-              <div class="set-desc" data-i18n="nightNudgeDesc">Gentle offline reminder to log spends</div>
+        <div class="set-group-title" data-i18n="reminders">Reminders</div>
+        <div class="set-group">
+          <div class="native-row">
+            <div class="row-ico amber">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+              </svg>
             </div>
+            <div class="row-body">
+              <div class="row-title" data-i18n="nightNudge">Daily Reminder</div>
+              <div class="row-sub" id="nightTimeSub">21:30</div>
+            </div>
+            <input type="time" id="nightNudgeTime" class="inline-input" value="21:30" onchange="saveNotificationSettings()">
             <label class="switch">
               <input type="checkbox" id="nightNudgeToggle" onchange="saveNotificationSettings()">
               <span class="slider"></span>
             </label>
           </div>
 
-          <div class="set-row">
-            <div class="set-info">
-              <div class="set-label" data-i18n="reminderTime">Reminder Time</div>
+          <div class="native-row">
+            <div class="row-ico red">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line>
+              </svg>
             </div>
-            <input type="time" id="nightNudgeTime" class="set-input inline-sm" value="21:30" onchange="saveNotificationSettings()">
-          </div>
-
-          <div class="set-row">
-            <div class="set-info">
-              <div class="set-label" data-i18n="smartSkip">Smart Skip</div>
-              <div class="set-desc" data-i18n="smartSkipDesc">Skip reminder if already logged today</div>
+            <div class="row-body">
+              <div class="row-title" data-i18n="lowBalAlert">Low Balance Alert</div>
             </div>
+            <input type="number" id="lowBalLimitInput" class="inline-input num" value="200" onchange="saveNotificationSettings()">
             <label class="switch">
-              <input type="checkbox" id="smartSkipToggle" onchange="saveNotificationSettings()">
-              <span class="slider"></span>
-            </label>
-          </div>
-
-          <div class="set-row">
-            <div class="set-info">
-              <div class="set-label" data-i18n="lowBalAlert">Low Balance Alert (₹)</div>
-              <div class="set-desc" data-i18n="lowBalDesc">Warn when remaining drops below limit</div>
-            </div>
-            <div style="display:flex;align-items:center;gap:8px;">
-              <input type="number" id="lowBalLimitInput" class="set-input inline-sm num" value="200" onchange="saveNotificationSettings()">
-              <label class="switch">
-                <input type="checkbox" id="lowBalToggle" onchange="saveNotificationSettings()">
-                <span class="slider"></span>
-              </label>
-            </div>
-          </div>
-
-          <div class="set-row">
-            <div class="set-info">
-              <div class="set-label" data-i18n="newMonthNudge">New Month Reminder</div>
-              <div class="set-desc" data-i18n="newMonthDesc">1st of every month budget nudge</div>
-            </div>
-            <label class="switch">
-              <input type="checkbox" id="newMonthToggle" onchange="saveNotificationSettings()">
+              <input type="checkbox" id="lowBalToggle" onchange="saveNotificationSettings()">
               <span class="slider"></span>
             </label>
           </div>
         </div>
 
-        <!-- Google Sheets Auto-Sync -->
-        <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <div class="set-title" style="margin:0;" data-i18n="syncTitle">Google Sheets Auto-Sync</div>
-            <span class="status-pill" id="syncStatusPill">Not set</span>
+        <div class="set-group-title" data-i18n="storageBackup">Data & Safe Vault</div>
+        <div class="set-group">
+          <div class="native-row clickable" onclick="openVaultSheet()">
+            <div class="row-ico emerald">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              </svg>
+            </div>
+            <div class="row-body">
+              <div class="row-title" data-i18n="safeVault">Safe Folder Backup</div>
+              <div class="row-sub" id="vaultRowSub">Tap to set phone folder</div>
+            </div>
+            <span class="chevron">›</span>
           </div>
-          <div class="set-desc" data-i18n="syncDesc">Paste your Apps Script Web App URL (kept blank by default for privacy).</div>
-          <input type="url" id="syncUrlInput" class="set-input" placeholder="https://script.google.com/macros/s/.../exec">
-          <div class="btn-grid">
-            <button class="sec-btn accent" onclick="saveAndSyncNow()" data-i18n="saveSync">Save & Sync Now</button>
-            <button class="sec-btn" id="restoreSheetBtn" onclick="restoreFromSheet()" data-i18n="restoreSheet">Restore Sheet</button>
+
+          <div class="native-row clickable" onclick="openProfileSheet()">
+            <div class="row-ico blue">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+              </svg>
+            </div>
+            <div class="row-body">
+              <div class="row-title" data-i18n="manageProfiles">Profiles</div>
+              <div class="row-sub" id="profilesRowSub">Personal</div>
+            </div>
+            <span class="chevron">›</span>
           </div>
-          <button class="sec-btn" style="width:100%;margin-top:8px;" onclick="openSetupCodeModal()" data-i18n="quickSetup">Quick Setup / Share Code</button>
+
+          <div class="native-row clickable" onclick="exportCsv()">
+            <div class="row-ico purple">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+              </svg>
+            </div>
+            <div class="row-body">
+              <div class="row-title" data-i18n="exportCsv">Export CSV</div>
+              <div class="row-sub" data-i18n="exportCsvSub">Spreadsheet of active profile</div>
+            </div>
+            <span class="chevron">›</span>
+          </div>
         </div>
 
-        <!-- Online App Updates -->
-        <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <div class="set-title" style="margin:0;" data-i18n="updatesTitle">Online App Updates</div>
-            <span class="status-pill ok" id="versionPill">v2.5</span>
+        <div class="set-group-title" data-i18n="about">About</div>
+        <div class="set-group">
+          <div class="native-row clickable" onclick="openOnboardingReplay()">
+            <div class="row-ico blue">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+              </svg>
+            </div>
+            <div class="row-body">
+              <div class="row-title" data-i18n="appGuide">Quick Guide</div>
+            </div>
+            <span class="chevron">›</span>
           </div>
-          <div class="set-desc" data-i18n="updatesDesc">Auto-checks on launch & when online. Locks old version until updated.</div>
-          <input type="url" id="updateUrlInput" class="set-input" placeholder="https://raw.githubusercontent.com/.../version.json">
-          <div class="btn-grid">
-            <button class="sec-btn accent" onclick="manualCheckUpdate()" data-i18n="checkNow">Check Now</button>
-            <button class="sec-btn" onclick="openTestUpdateCard()" data-i18n="testCard">Test Update Card</button>
+
+          <div class="native-row clickable" onclick="onVersionRowTap()">
+            <div class="row-ico emerald">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+                <line x1="12" y1="18" x2="12.01" y2="18"></line>
+              </svg>
+            </div>
+            <div class="row-body">
+              <div class="row-title" data-i18n="appVersion">App Version</div>
+              <div class="row-sub">JebCheck by sehan</div>
+            </div>
+            <div class="row-end" id="versionPill">v3.0</div>
+          </div>
+
+          <div class="native-row clickable" id="devOptionsRow" style="display:none;" onclick="openDevSheet()">
+            <div class="row-ico amber">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                <polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline>
+              </svg>
+            </div>
+            <div class="row-body">
+              <div class="row-title">Developer Options</div>
+              <div class="row-sub">Testing, preview & diagnostics</div>
+            </div>
+            <span class="chevron">›</span>
           </div>
         </div>
-
-        <!-- Local Backup & Data -->
-        <div class="card">
-          <div class="set-title" data-i18n="backupTitle">Local Data & Backup</div>
-          <div class="btn-grid">
-            <button class="sec-btn" onclick="exportJson()" data-i18n="exportJson">Export JSON</button>
-            <button class="sec-btn" onclick="document.getElementById('importFile').click()" data-i18n="importJson">Import JSON</button>
-            <button class="sec-btn" onclick="exportCsv()" data-i18n="exportCsv">Export CSV</button>
-            <button class="sec-btn" onclick="confirmLoadSample()" data-i18n="loadSample">Load Sample Data</button>
-          </div>
-          <input type="file" id="importFile" accept=".json,application/json" style="display:none;" onchange="importJson(event)">
-          <button class="sec-btn danger" id="clearAllBtn" style="width:100%;margin-top:8px;" onclick="clearAllData()" data-i18n="clearAll">Clear All Data</button>
-        </div>
-
-        <div class="footer-credit">JebCheck v2.5 • by sehan</div>
       </section>
 
     </div>
   </main>
 
-  <!-- Bottom Navigation -->
+  <!-- Udhari Floating Action Button -->
+  <button class="fab" id="udhariFab" onclick="openAddUdhariModal()">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8">
+      <line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line>
+    </svg>
+    <span data-i18n="addUdhariBtn">Udhari</span>
+  </button>
+
+  <!-- Material 3 Bottom Navigation -->
   <nav class="bottom-nav">
     <button class="nav-btn active" id="nav0" onclick="goToTab(0)">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
-        <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"></path>
-      </svg>
+      <div class="nav-pill">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+          <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"></path>
+        </svg>
+      </div>
       <span data-i18n="navHome">Home</span>
     </button>
     <button class="nav-btn" id="nav1" onclick="goToTab(1)">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
-        <rect x="3" y="4" width="18" height="17" rx="2"></rect>
-        <line x1="8" y1="2" x2="8" y2="6"></line><line x1="16" y1="2" x2="16" y2="6"></line>
-        <line x1="3" y1="10" x2="21" y2="10"></line>
-      </svg>
-      <span data-i18n="navBill">Bill</span>
+      <div class="nav-pill">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+          <rect x="3" y="4" width="18" height="17" rx="2"></rect>
+          <line x1="8" y1="2" x2="8" y2="6"></line><line x1="16" y1="2" x2="16" y2="6"></line>
+          <line x1="3" y1="10" x2="21" y2="10"></line>
+        </svg>
+      </div>
+      <span data-i18n="navBill">Hisab</span>
     </button>
     <button class="nav-btn" id="nav2" onclick="goToTab(2)">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
-        <circle cx="12" cy="12" r="3"></circle>
-        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-      </svg>
+      <div class="nav-pill">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+          <circle cx="9" cy="7" r="4"></circle>
+          <path d="M22 11h-6"></path>
+          <path d="M19 8v6"></path>
+        </svg>
+      </div>
+      <span data-i18n="navUdhari">Udhari</span>
+    </button>
+    <button class="nav-btn" id="nav3" onclick="goToTab(3)">
+      <div class="nav-pill">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </div>
       <span data-i18n="navSettings">Settings</span>
     </button>
   </nav>
 </div>
 
-<!-- Add Money Modal -->
-<div class="modal-backdrop" id="addMoneyModal" onclick="if(event.target===this) closeAddMoneyModal()">
+<!-- Profile Switcher Sheet -->
+<div class="modal-backdrop" id="profileSheet" onclick="if(event.target===this) closeModal('profileSheet')">
   <div class="modal-sheet">
+    <div class="sheet-handle"></div>
     <div class="modal-head">
-      <div class="modal-title" data-i18n="addMoneyTitle">Add Money / Budget</div>
-      <button class="close-x" onclick="closeAddMoneyModal()">✕</button>
+      <div class="modal-title" data-i18n="manageProfiles">Profiles</div>
+      <button class="close-x" onclick="closeModal('profileSheet')">✕</button>
+    </div>
+    <div id="profileListWrap"></div>
+    <div class="entry-row" style="margin-top:12px;">
+      <input type="text" id="newProfileName" class="note-input" placeholder="New profile (Ghar, College...)">
+      <button class="sec-btn accent" onclick="createProfile()" data-i18n="addShort">+ Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Money Sheet -->
+<div class="modal-backdrop" id="addMoneyModal" onclick="if(event.target===this) closeModal('addMoneyModal')">
+  <div class="modal-sheet">
+    <div class="sheet-handle"></div>
+    <div class="modal-head">
+      <div class="modal-title" data-i18n="addMoneyTitle">Add Money</div>
+      <button class="close-x" onclick="closeModal('addMoneyModal')">✕</button>
     </div>
     <div class="amount-box">
       <span class="rupee-sign">₹</span>
@@ -1565,12 +1889,13 @@
   </div>
 </div>
 
-<!-- Edit Entry Modal -->
-<div class="modal-backdrop" id="editModal" onclick="if(event.target===this) closeEditModal()">
+<!-- Edit & Share Individual Entry Sheet -->
+<div class="modal-backdrop" id="editModal" onclick="if(event.target===this) closeModal('editModal')">
   <div class="modal-sheet">
+    <div class="sheet-handle"></div>
     <div class="modal-head">
-      <div class="modal-title" data-i18n="editEntryTitle">Edit Entry</div>
-      <button class="close-x" onclick="closeEditModal()">✕</button>
+      <div class="modal-title" data-i18n="editEntryTitle">Entry Details</div>
+      <button class="close-x" onclick="closeModal('editModal')">✕</button>
     </div>
     <div class="amount-box">
       <span class="rupee-sign">₹</span>
@@ -1586,6 +1911,10 @@
     <div class="entry-row">
       <input type="date" id="editDate" class="note-input">
     </div>
+    <div class="btn-grid" style="margin-top:4px;margin-bottom:8px;">
+      <button class="sec-btn accent" onclick="shareSingleTxWhatsApp()">WhatsApp Text</button>
+      <button class="sec-btn blue" onclick="saveSingleTxPdf()">Save PDF Slip</button>
+    </div>
     <div class="btn-grid">
       <button class="sec-btn danger" onclick="deleteFromEdit()" data-i18n="delete">Delete</button>
       <button class="primary-btn" onclick="saveEditedEntry()" data-i18n="saveChanges">Save</button>
@@ -1593,19 +1922,212 @@
   </div>
 </div>
 
-<!-- Quick Setup Code Modal -->
-<div class="modal-backdrop" id="setupCodeModal" onclick="if(event.target===this) closeSetupCodeModal()">
+<!-- Export Hisab (Daily/Monthly PDF & WhatsApp) Sheet -->
+<div class="modal-backdrop" id="exportHisabSheet" onclick="if(event.target===this) closeModal('exportHisabSheet')">
   <div class="modal-sheet">
+    <div class="sheet-handle"></div>
     <div class="modal-head">
-      <div class="modal-title" data-i18n="quickSetup">Quick Setup / Share Code</div>
-      <button class="close-x" onclick="closeSetupCodeModal()">✕</button>
+      <div class="modal-title" data-i18n="exportHisabTitle">Share / Save Hisab</div>
+      <button class="close-x" onclick="closeModal('exportHisabSheet')">✕</button>
     </div>
-    <div class="set-desc" style="margin-bottom:8px;">Copy this code to move your Sync & Update URLs to another phone, or paste a code below to import.</div>
-    <textarea id="setupCodeBox" class="set-input" rows="4" style="font-family:monospace;font-size:12px;"></textarea>
+    <div class="filter-pills" style="margin-bottom:14px;">
+      <button class="f-pill active" id="expScopeMonth" onclick="setExportScope('month')" data-i18n="scopeMonth">This Month</button>
+      <button class="f-pill" id="expScopeToday" onclick="setExportScope('today')" data-i18n="today">Today</button>
+      <button class="f-pill" id="expScopeFiltered" onclick="setExportScope('filtered')" data-i18n="scopeSelected">Selected / Filtered</button>
+    </div>
+    <div class="card" style="background:var(--surface-2);border:none;padding:12px;margin-bottom:12px;">
+      <div style="font-size:12.5px;color:var(--muted);" id="exportPreviewLine">--</div>
+    </div>
     <div class="btn-grid">
-      <button class="sec-btn" onclick="copySetupCode()">Copy Code</button>
-      <button class="sec-btn accent" onclick="importSetupCode()">Import Code</button>
+      <button class="sec-btn accent" onclick="exportHisabWhatsApp()">WhatsApp Text</button>
+      <button class="primary-btn" onclick="exportHisabPdf()">Save PDF</button>
     </div>
+  </div>
+</div>
+
+<!-- Add Udhari Sheet -->
+<div class="modal-backdrop" id="addUdhariModal" onclick="if(event.target===this) closeModal('addUdhariModal')">
+  <div class="modal-sheet">
+    <div class="sheet-handle"></div>
+    <div class="modal-head">
+      <div class="modal-title" data-i18n="newUdhariTitle">New Udhari</div>
+      <button class="close-x" onclick="closeModal('addUdhariModal')">✕</button>
+    </div>
+
+    <div class="mode-toggle" style="width:100%;display:grid;grid-template-columns:1fr 1fr;margin-bottom:10px;">
+      <button class="mode-btn active green" id="udDirGiven" onclick="setUdhariDir('given')" data-i18n="diyaOpt">Diya (Lena Hai)</button>
+      <button class="mode-btn" id="udDirTaken" onclick="setUdhariDir('taken')" data-i18n="liyaOpt">Liya (Dena Hai)</button>
+    </div>
+
+    <div class="amount-box">
+      <span class="rupee-sign">₹</span>
+      <input type="number" inputmode="decimal" id="udAmount" class="amount-input num" placeholder="0">
+    </div>
+
+    <div class="entry-row">
+      <input type="text" id="udPerson" class="note-input" placeholder="Name (optional)">
+    </div>
+    <div class="recent-pills" id="udNameSuggestions"></div>
+
+    <div class="entry-row">
+      <input type="text" id="udNote" class="note-input" placeholder="Note (optional)">
+      <div class="mode-toggle">
+        <button class="mode-btn active" id="udModeCash" onclick="setUdhariMode('cash')" data-i18n="cash">Cash</button>
+        <button class="mode-btn" id="udModeUpi" onclick="setUdhariMode('upi')" data-i18n="upi">UPI</button>
+      </div>
+    </div>
+
+    <div class="toggle-row-box">
+      <div>
+        <div style="font-size:13.5px;font-weight:700;" data-i18n="affectBalTitle">Affect Main Balance</div>
+        <div style="font-size:11.5px;color:var(--muted);" id="udAffectHint">Deduct from Cash/UPI balance</div>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="udAffectToggle">
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <button class="primary-btn" onclick="saveNewUdhari()" data-i18n="saveUdhariBtn">Save Udhari</button>
+  </div>
+</div>
+
+<!-- Udhari Detail & Settle Sheet -->
+<div class="modal-backdrop" id="udhariDetailModal" onclick="if(event.target===this) closeModal('udhariDetailModal')">
+  <div class="modal-sheet">
+    <div class="sheet-handle"></div>
+    <div class="modal-head">
+      <div>
+        <div class="modal-title" id="udDetTitle">Udhari</div>
+        <div style="font-size:12px;color:var(--muted);" id="udDetSub"></div>
+      </div>
+      <button class="close-x" onclick="closeModal('udhariDetailModal')">✕</button>
+    </div>
+
+    <div class="pill-grid">
+      <div class="stat-pill" style="background:var(--surface-2);border:none;">
+        <div class="stat-label" data-i18n="total">Total</div>
+        <div class="stat-val num" id="udDetTotal">₹0</div>
+      </div>
+      <div class="stat-pill" style="background:var(--surface-2);border:none;">
+        <div class="stat-label" data-i18n="settled">Settled</div>
+        <div class="stat-val green num" id="udDetSettled">₹0</div>
+      </div>
+      <div class="stat-pill" style="background:var(--surface-2);border:none;">
+        <div class="stat-label" data-i18n="left">Left</div>
+        <div class="stat-val num" id="udDetLeft">₹0</div>
+      </div>
+    </div>
+
+    <div id="udSettleBox" style="margin-top:10px;">
+      <div class="entry-row">
+        <input type="number" inputmode="decimal" id="udSettleAmt" class="note-input num" placeholder="Settle amount">
+        <div class="mode-toggle">
+          <button class="mode-btn active" id="udSetCash" onclick="setSettleMode('cash')" data-i18n="cash">Cash</button>
+          <button class="mode-btn" id="udSetUpi" onclick="setSettleMode('upi')" data-i18n="upi">UPI</button>
+        </div>
+      </div>
+      <div class="toggle-row-box">
+        <div style="font-size:13px;font-weight:700;" data-i18n="affectBalTitle">Affect Main Balance</div>
+        <label class="switch">
+          <input type="checkbox" id="udSettleAffect">
+          <span class="slider"></span>
+        </label>
+      </div>
+      <button class="primary-btn" onclick="recordUdhariSettle()" data-i18n="markPaidBtn">Record Settlement</button>
+    </div>
+
+    <div class="section-head" style="margin-top:14px;" data-i18n="history">History</div>
+    <div id="udDetHistory"></div>
+
+    <div class="btn-grid">
+      <button class="sec-btn accent" onclick="shareSingleUdhariWhatsApp()">WhatsApp Slip</button>
+      <button class="sec-btn blue" onclick="saveSingleUdhariPdf()">Save PDF Slip</button>
+    </div>
+    <div class="btn-grid" id="udPersonExportRow" style="display:none;">
+      <button class="sec-btn" onclick="sharePersonUdhariWhatsApp()">Person WhatsApp</button>
+      <button class="sec-btn" onclick="savePersonUdhariPdf()">Person PDF</button>
+    </div>
+    <button class="sec-btn danger" style="width:100%;margin-top:8px;" onclick="deleteCurrentUdhari()" data-i18n="delete">Delete</button>
+  </div>
+</div>
+
+<!-- Export All Udhari Sheet -->
+<div class="modal-backdrop" id="exportUdhariSheet" onclick="if(event.target===this) closeModal('exportUdhariSheet')">
+  <div class="modal-sheet">
+    <div class="sheet-handle"></div>
+    <div class="modal-head">
+      <div class="modal-title" data-i18n="exportUdhariTitle">Share / Save Udhari</div>
+      <button class="close-x" onclick="closeModal('exportUdhariSheet')">✕</button>
+    </div>
+    <div class="card" style="background:var(--surface-2);border:none;padding:12px;margin-bottom:12px;">
+      <div style="font-size:12.5px;color:var(--muted);" id="exportUdhariPreview">--</div>
+    </div>
+    <div class="btn-grid">
+      <button class="sec-btn accent" onclick="exportAllUdhariWhatsApp()">WhatsApp Text</button>
+      <button class="primary-btn" onclick="exportAllUdhariPdf()">Save PDF</button>
+    </div>
+  </div>
+</div>
+
+<!-- Safe Folder Vault Sheet -->
+<div class="modal-backdrop" id="vaultSheet" onclick="if(event.target===this) closeModal('vaultSheet')">
+  <div class="modal-sheet">
+    <div class="sheet-handle"></div>
+    <div class="modal-head">
+      <div class="modal-title" data-i18n="safeVault">Safe Folder Backup</div>
+      <button class="close-x" onclick="closeModal('vaultSheet')">✕</button>
+    </div>
+    <div class="card" style="background:var(--surface-2);border:none;padding:13px;margin-bottom:12px;">
+      <div style="font-size:14px;font-weight:700;" id="vaultStatusTitle">Not connected</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:3px;" id="vaultStatusDesc">Auto-saves latest backup + last 7 daily snapshots to your phone folder.</div>
+    </div>
+
+    <button class="primary-btn" id="pickVaultBtn" onclick="pickSafeFolder()" data-i18n="setSafeFolder">Set Safe Folder</button>
+    <div class="btn-grid">
+      <button class="sec-btn accent" onclick="backupNowToVault()" data-i18n="backupNow">Backup Now</button>
+      <button class="sec-btn blue" onclick="shareBackupFileNow()" data-i18n="shareBackup">Share File</button>
+    </div>
+    <div class="btn-grid">
+      <button class="sec-btn" onclick="document.getElementById('importFile').click()" data-i18n="importJson">Import File</button>
+      <button class="sec-btn" id="disconnectVaultBtn" style="display:none;" onclick="disconnectSafeFolder()">Change / Unlink</button>
+    </div>
+    <input type="file" id="importFile" accept=".json,application/json" style="display:none;" onchange="importJsonFile(event)">
+
+    <div id="vaultSnapshotsWrap" style="margin-top:14px;display:none;">
+      <div class="section-head" style="margin-top:4px;" data-i18n="restoreSnapshots">Restore from Folder (7-Day Vault)</div>
+      <div id="vaultSnapshotsList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Hidden Developer Options Sheet -->
+<div class="modal-backdrop" id="devSheet" onclick="if(event.target===this) closeModal('devSheet')">
+  <div class="modal-sheet">
+    <div class="sheet-handle"></div>
+    <div class="modal-head">
+      <div class="modal-title">Developer Options</div>
+      <button class="close-x" onclick="closeModal('devSheet')">✕</button>
+    </div>
+
+    <div class="toggle-row-box">
+      <div style="font-size:13.5px;font-weight:700;">Show Developer Options</div>
+      <label class="switch">
+        <input type="checkbox" id="devEnabledToggle" onchange="toggleDevMode()">
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <div style="font-size:11.5px;font-weight:700;color:var(--muted);margin:10px 2px 5px;">Hidden Update Manifest URL</div>
+    <input type="url" id="devUpdateUrlInput" class="note-input" style="width:100%;margin-bottom:8px;" placeholder="https://raw.githubusercontent.com/.../version.json">
+
+    <div class="btn-grid">
+      <button class="sec-btn accent" onclick="devCheckUpdateNow()">Check Update</button>
+      <button class="sec-btn" onclick="openTestUpdateCard()">Preview Update Card</button>
+      <button class="sec-btn" onclick="loadSampleDataDev()">Load Sample Data</button>
+      <button class="sec-btn" onclick="openOnboardingReplay()">Replay Start Guide</button>
+    </div>
+    <button class="sec-btn danger" id="clearAllBtn" style="width:100%;margin-top:10px;" onclick="clearAllDataDev()">Clear Active Profile Data</button>
   </div>
 </div>
 
@@ -1616,29 +2138,22 @@
 </div>
 
 <script>
-const APP_VERSION = '2.5';
+// ★★★ VERSION YAHAN CHANGE KARO ★★★
+const APP_VERSION = '3.0';
 const DEFAULT_UPDATE_URL = 'https://raw.githubusercontent.com/sehan-maker/JebCheck/main/version.json';
 
-const KEY_TX = 'jebcheck_v2_tx';
-const KEY_PREFS = 'jebcheck_v2_prefs';
+const KEY_DATA_V3 = 'jebcheck_v3_data';
+const KEY_PREFS = 'jebcheck_v3_prefs';
 const KEY_REQ_UPD = 'jebcheck_required_update';
-const KEY_SEEDED = 'jebcheck_v2_seeded';
+const LEGACY_TX_V2 = 'jebcheck_v2_tx';
+const LEGACY_PREFS_V2 = 'jebcheck_v2_prefs';
 
-/* SafeStorage with in-memory fallback */
 const SafeStorage = (() => {
   const mem = {};
   return {
-    get(k) {
-      try { return localStorage.getItem(k); } catch (_) { return k in mem ? mem[k] : null; }
-    },
-    set(k, v) {
-      mem[k] = String(v);
-      try { localStorage.setItem(k, String(v)); } catch (_) {}
-    },
-    remove(k) {
-      delete mem[k];
-      try { localStorage.removeItem(k); } catch (_) {}
-    }
+    get(k) { try { return localStorage.getItem(k); } catch (_) { return k in mem ? mem[k] : null; } },
+    set(k, v) { mem[k] = String(v); try { localStorage.setItem(k, String(v)); } catch (_) {} },
+    remove(k) { delete mem[k]; try { localStorage.removeItem(k); } catch (_) {} }
   };
 })();
 
@@ -1651,6 +2166,9 @@ const WD_HI = ['र','सो','मं','बु','गु','शु','श'];
 
 const I18N = {
   en: {
+    skip: 'Skip',
+    setSafeFolder: 'Set Safe Folder',
+    addShort: '+ Add',
     remainingLabel: 'Remaining Money',
     addMoneyBtn: '+ Add Money',
     cash: 'Cash',
@@ -1661,7 +2179,7 @@ const I18N = {
     clear: 'Clear',
     addExpenseBtn: '+ Add Expense',
     todayEntries: "Today's Entries",
-    calendar: 'Calendar',
+    calendar: 'Cal',
     chart: 'Chart',
     daily: 'Daily',
     monthly: 'Monthly',
@@ -1672,58 +2190,78 @@ const I18N = {
     all: 'All',
     add: 'Add',
     reset: 'Reset',
-    displayPrefs: 'Display & Preferences',
+    udhariTitle: 'Udhari',
+    shareBtn: 'Share',
+    toReceive: 'Lena Hai (Diya)',
+    toPay: 'Dena Hai (Liya)',
+    lenaHai: 'Lena Hai',
+    denaHai: 'Dena Hai',
+    settled: 'Settled',
+    addUdhariBtn: 'Udhari',
+    appearance: 'Appearance',
     numberSize: 'Number Size',
-    numberSizeDesc: 'Scale balance & entry numbers',
-    carryForward: 'Monthly Carry-Forward',
-    carryForwardDesc: 'Carry leftover balance to next month',
-    remindersTitle: 'Smart Offline Reminders',
-    nightNudge: 'Daily Night Nudge',
-    nightNudgeDesc: 'Gentle offline reminder to log spends',
-    reminderTime: 'Reminder Time',
-    smartSkip: 'Smart Skip',
-    smartSkipDesc: 'Skip reminder if already logged today',
-    lowBalAlert: 'Low Balance Alert (₹)',
-    lowBalDesc: 'Warn when remaining drops below limit',
-    newMonthNudge: 'New Month Reminder',
-    newMonthDesc: '1st of every month budget nudge',
-    syncTitle: 'Google Sheets Auto-Sync',
-    syncDesc: 'Paste your Apps Script Web App URL (kept blank by default for privacy).',
-    saveSync: 'Save & Sync Now',
-    restoreSheet: 'Restore Sheet',
-    quickSetup: 'Quick Setup / Share Code',
-    updatesTitle: 'Online App Updates',
-    updatesDesc: 'Auto-checks on launch & when online. Locks old version until updated.',
-    checkNow: 'Check Now',
-    testCard: 'Test Update Card',
-    backupTitle: 'Local Data & Backup',
-    exportJson: 'Export JSON',
-    importJson: 'Import JSON',
+    splashTiming: 'Splash Timing',
+    normal: 'Normal',
+    fast: 'Fast',
+    off: 'Off',
+    carryForward: 'Carry-Forward',
+    carryForwardShort: 'Roll leftover into next month',
+    reminders: 'Reminders',
+    nightNudge: 'Daily Reminder',
+    lowBalAlert: 'Low Balance Alert',
+    storageBackup: 'Data & Safe Vault',
+    safeVault: 'Safe Folder Backup',
+    manageProfiles: 'Profiles',
     exportCsv: 'Export CSV',
-    loadSample: 'Load Sample Data',
-    clearAll: 'Clear All Data',
+    exportCsvSub: 'Spreadsheet of active profile',
+    about: 'About',
+    appGuide: 'Quick Guide',
+    appVersion: 'App Version',
     navHome: 'Home',
-    navBill: 'Bill',
+    navBill: 'Hisab',
+    navUdhari: 'Udhari',
     navSettings: 'Settings',
-    addMoneyTitle: 'Add Money / Budget',
+    addMoneyTitle: 'Add Money',
     saveMoneyBtn: 'Save Money',
-    editEntryTitle: 'Edit Entry',
+    editEntryTitle: 'Entry Details',
     delete: 'Delete',
     saveChanges: 'Save',
+    exportHisabTitle: 'Share / Save Hisab',
+    scopeMonth: 'This Month',
+    scopeSelected: 'Selected / Filtered',
+    newUdhariTitle: 'New Udhari',
+    diyaOpt: 'Diya (Lena Hai)',
+    liyaOpt: 'Liya (Dena Hai)',
+    affectBalTitle: 'Affect Main Balance',
+    saveUdhariBtn: 'Save Udhari',
+    total: 'Total',
+    markPaidBtn: 'Record Settlement',
+    history: 'History',
+    exportUdhariTitle: 'Share / Save Udhari',
+    backupNow: 'Backup Now',
+    shareBackup: 'Share File',
+    importJson: 'Import File',
+    restoreSnapshots: 'Restore from Folder (7-Day Vault)',
     notePlaceholder: 'Note (Bus, Tea, Snacks...)',
     searchPlaceholder: 'Search note or amount...',
+    udSearchPlaceholder: 'Search name, note or amount...',
     emptyToday: 'No entries today yet.',
-    emptyBill: 'No matching entries for this month.',
+    emptyBill: 'No entries for this view.',
+    emptyUdhari: 'No udhari entries yet.',
     cfLabel: 'Includes carry-forward:',
     expenseDefault: 'Expense',
-    incomeDefault: 'Money Added'
+    incomeDefault: 'Money Added',
+    unnamed: 'Unnamed'
   },
   hi: {
+    skip: 'छोड़ें',
+    setSafeFolder: 'सेफ फोल्डर चुनें',
+    addShort: '+ जोड़ें',
     remainingLabel: 'बचे हुए पैसे',
     addMoneyBtn: '+ पैसे जोड़ें',
     cash: 'कैश',
     upi: 'UPI',
-    walletHealth: 'बचा हुआ बैलेंस',
+    walletHealth: 'बचा बैलेंस',
     today: 'आज',
     thisMonth: 'इस महीने',
     clear: 'साफ़',
@@ -1740,71 +2278,93 @@ const I18N = {
     all: 'सभी',
     add: 'जोड़ें',
     reset: 'रीसेट',
-    displayPrefs: 'डिस्प्ले और सेटिंग्स',
+    udhariTitle: 'उधारी',
+    shareBtn: 'शेयर',
+    toReceive: 'लेना है (दिया)',
+    toPay: 'देना है (लिया)',
+    lenaHai: 'लेना है',
+    denaHai: 'देना है',
+    settled: 'चुकता',
+    addUdhariBtn: 'उधारी',
+    appearance: 'डिस्प्ले',
     numberSize: 'नंबर का साइज',
-    numberSizeDesc: 'बैलेंस और एंट्री नंबर बड़े-छोटे करें',
-    carryForward: 'मासिक कैरी-फॉरवर्ड',
-    carryForwardDesc: 'बचे पैसे अगले महीने में जोड़ें',
-    remindersTitle: 'स्मार्ट ऑफलाइन रिमाइंडर',
-    nightNudge: 'रात का रिमाइंडर',
-    nightNudgeDesc: 'दिन का खर्च लिखने की याद दिलाए',
-    reminderTime: 'रिमाइंडर का समय',
-    smartSkip: 'स्मार्ट स्किप',
-    smartSkipDesc: 'आज एंट्री हो गई तो रिमाइंडर न आए',
-    lowBalAlert: 'कम बैलेंस अलर्ट (₹)',
-    lowBalDesc: 'लिमिट से कम पैसे बचने पर चेतावनी',
-    newMonthNudge: 'नए महीने का रिमाइंडर',
-    newMonthDesc: 'हर महीने की 1 तारीख को बजट याद दिलाए',
-    syncTitle: 'गूगल शीट ऑटो-सिंक',
-    syncDesc: 'अपना Apps Script URL डालें (प्राइवेसी के लिए खाली रखा गया है)।',
-    saveSync: 'सेव और सिंक',
-    restoreSheet: 'शीट से वापस लाएं',
-    quickSetup: 'क्विक सेटअप / शेयर कोड',
-    updatesTitle: 'ऑनलाइन ऐप अपडेट',
-    updatesDesc: 'ऐप खुलते ही अपडेट चेक होगा। बिना अपडेट पुराना वर्जन लॉक रहेगा।',
-    checkNow: 'अभी चेक करें',
-    testCard: 'अपडेट कार्ड टेस्ट',
-    backupTitle: 'लोकल डेटा और बैकअप',
-    exportJson: 'JSON सेव करें',
-    importJson: 'JSON लाएं',
+    splashTiming: 'स्प्लैश स्पीड',
+    normal: 'नॉर्मल',
+    fast: 'तेज़',
+    off: 'बंद',
+    carryForward: 'कैरी-फॉरवर्ड',
+    carryForwardShort: 'बचे पैसे अगले महीने में जोड़ें',
+    reminders: 'रिमाइंडर',
+    nightNudge: 'रोज़ का रिमाइंडर',
+    lowBalAlert: 'कम बैलेंस अलर्ट',
+    storageBackup: 'डेटा और सेफ वॉल्ट',
+    safeVault: 'सेफ फोल्डर बैकअप',
+    manageProfiles: 'प्रोफाइल',
     exportCsv: 'CSV एक्सपोर्ट',
-    loadSample: 'सैंपल डेटा डालें',
-    clearAll: 'सारा डेटा मिटाएं',
+    exportCsvSub: 'मौजूदा प्रोफाइल की फाइल',
+    about: 'जानकारी',
+    appGuide: 'ऐप गाइड',
+    appVersion: 'ऐप वर्जन',
     navHome: 'होम',
     navBill: 'हिसाब',
+    navUdhari: 'उधारी',
     navSettings: 'सेटिंग्स',
-    addMoneyTitle: 'पैसे / बजट जोड़ें',
-    saveMoneyBtn: 'पैसे सेव करें',
-    editEntryTitle: 'एंट्री बदलें',
+    addMoneyTitle: 'पैसे जोड़ें',
+    saveMoneyBtn: 'सेव करें',
+    editEntryTitle: 'एंट्री विवरण',
     delete: 'हटाएं',
     saveChanges: 'सेव करें',
+    exportHisabTitle: 'हिसाब शेयर / PDF',
+    scopeMonth: 'यह महीना',
+    scopeSelected: 'चुना हुआ / फ़िल्टर',
+    newUdhariTitle: 'नई उधारी',
+    diyaOpt: 'दिया (लेना है)',
+    liyaOpt: 'लिया (देना है)',
+    affectBalTitle: 'मुख्य बैलेंस पर असर',
+    saveUdhariBtn: 'उधारी सेव करें',
+    total: 'कुल',
+    markPaidBtn: 'भुगतान दर्ज करें',
+    history: 'इतिहास',
+    exportUdhariTitle: 'उधारी शेयर / PDF',
+    backupNow: 'अभी बैकअप करें',
+    shareBackup: 'फाइल शेयर करें',
+    importJson: 'फाइल इम्पोर्ट',
+    restoreSnapshots: 'फोल्डर से वापस लाएं (7 दिन)',
     notePlaceholder: 'नोट (बस, चाय, नाश्ता...)',
     searchPlaceholder: 'नोट या रकम खोजें...',
+    udSearchPlaceholder: 'नाम, नोट या रकम खोजें...',
     emptyToday: 'आज अभी कोई एंट्री नहीं है।',
-    emptyBill: 'इस महीने के लिए कोई एंट्री नहीं मिली।',
+    emptyBill: 'कोई एंट्री नहीं मिली।',
+    emptyUdhari: 'अभी कोई उधारी नहीं है।',
     cfLabel: 'पिछले महीने से बचे:',
     expenseDefault: 'खर्च',
-    incomeDefault: 'पैसे जोड़े'
+    incomeDefault: 'पैसे जोड़े',
+    unnamed: 'बिना नाम'
   }
 };
 
-/* Global State */
-let transactions = [];
+/* Core State */
+let appData = {
+  version: 3,
+  activeProfileId: 'prof_default',
+  profiles: [{ id: 'prof_default', name: 'Personal' }],
+  transactions: [],
+  udhari: []
+};
+
 let prefs = {
   lang: 'en',
   theme: 'dark',
   numSize: 'normal',
+  splashSpeed: 'normal',
   carryForward: true,
   nightEnabled: true,
   nightTime: '21:30',
-  smartSkip: true,
   lowBalEnabled: true,
   lowBalLimit: 200,
-  newMonthEnabled: true,
-  syncUrl: '',
-  updateUrl: DEFAULT_UPDATE_URL,
-  lastSyncedAt: '',
-  pendingSync: 0
+  onboarded: false,
+  devMode: false,
+  updateUrl: DEFAULT_UPDATE_URL
 };
 
 let currentTab = 0;
@@ -1814,29 +2374,48 @@ let editMode = 'cash';
 let editingId = null;
 
 let billYear = new Date().getFullYear();
-let billMonth = new Date().getMonth(); // 0..11
-let billView = 'calendar'; // 'calendar' | 'chart'
-let selectedCalDate = null; // 'YYYY-MM-DD'
-let billFilter = 'all'; // 'all' | 'cash' | 'upi' | 'add'
+let billMonth = new Date().getMonth();
+let billView = 'calendar';
+let selectedCalDate = null;
+let billFilter = 'all';
 let billSearch = '';
+let exportScope = 'month';
 
-let chartMode = 'daily'; // 'daily' | 'monthly'
+let chartMode = 'daily';
 let compareMode = false;
 let chartSelectedA = null;
 let chartSelectedB = null;
 
+let udhariFilter = 'all';
+let udhariSearch = '';
+let udDir = 'given';
+let udMode = 'cash';
+let udSettleMode = 'cash';
+let activeUdhariId = null;
+
+let obStep = 0;
+let versionTapCount = 0;
+let versionTapTimer = null;
 let splashTimer = null;
 let toastTimer = null;
 let lastUndo = null;
 let clearConfirmStep = 0;
-let restoreConfirmStep = 0;
 let activeUpdatePayload = null;
 let isTestUpdatePreview = false;
+let vaultStatus = { connected: false, folderName: '', lastSaved: '', snapshotCount: 0 };
 
 /* Helpers */
-function roundMoney(n) {
-  return Math.round((Number(n) || 0) * 100) / 100;
+function haptic() {
+  try {
+    if (window.AndroidBridge && typeof window.AndroidBridge.haptic === 'function') {
+      window.AndroidBridge.haptic();
+    } else if (navigator.vibrate) {
+      navigator.vibrate(10);
+    }
+  } catch (_) {}
 }
+
+function roundMoney(n) { return Math.round((Number(n) || 0) * 100) / 100; }
 
 function fmtINR(n) {
   const num = roundMoney(n);
@@ -1855,16 +2434,11 @@ function fmtCompact(n) {
 }
 
 function pad2(v) { return String(v).padStart(2, '0'); }
-
-function getLocalDateStr(d = new Date()) {
-  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
-}
-
+function getLocalDateStr(d = new Date()) { return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; }
 function parseLocalDate(str) {
-  const parts = String(str || '').split('-').map(Number);
-  return new Date(parts[0] || 2026, (parts[1] || 1) - 1, parts[2] || 1);
+  const p = String(str || '').split('-').map(Number);
+  return new Date(p[0] || 2026, (p[1] || 1) - 1, p[2] || 1);
 }
-
 function getLocalTimeStr(d = new Date()) {
   let h = d.getHours();
   const m = pad2(d.getMinutes());
@@ -1872,151 +2446,234 @@ function getLocalTimeStr(d = new Date()) {
   h = h % 12 || 12;
   return `${pad2(h)}:${m} ${ampm}`;
 }
-
-function t(key) {
-  return (I18N[prefs.lang] && I18N[prefs.lang][key]) || I18N.en[key] || key;
-}
-
+function t(key) { return (I18N[prefs.lang] && I18N[prefs.lang][key]) || I18N.en[key] || key; }
 function escHtml(s) {
-  return String(s || '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+  return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function monthKey(y, m) { return `${y}-${pad2(m + 1)}`; }
+function toBase64Utf8(str) { return btoa(unescape(encodeURIComponent(str))); }
+function fromBase64Utf8(b64) { return decodeURIComponent(escape(atob(b64))); }
+
+function activeProfile() {
+  return appData.profiles.find(p => p.id === appData.activeProfileId) || appData.profiles[0];
+}
+function activeTransactions() {
+  const pid = appData.activeProfileId;
+  return appData.transactions.filter(tx => (tx.profileId || 'prof_default') === pid);
+}
+function activeUdhariList() {
+  const pid = appData.activeProfileId;
+  return appData.udhari.filter(u => (u.profileId || 'prof_default') === pid);
 }
 
-function monthKey(y, m) {
-  return `${y}-${pad2(m + 1)}`;
+/* Persistence + Auto Safe Vault */
+function normalizeImportedData(parsed) {
+  if (!parsed) return null;
+  if (Array.isArray(parsed)) {
+    return {
+      version: 3,
+      activeProfileId: 'prof_default',
+      profiles: [{ id: 'prof_default', name: 'Personal' }],
+      transactions: parsed.map(tx => Object.assign({ profileId: 'prof_default' }, tx)),
+      udhari: []
+    };
+  }
+  if (parsed.profiles && Array.isArray(parsed.transactions)) {
+    const profs = parsed.profiles.length ? parsed.profiles : [{ id: 'prof_default', name: 'Personal' }];
+    const activeId = profs.some(p => p.id === parsed.activeProfileId) ? parsed.activeProfileId : profs[0].id;
+    return {
+      version: 3,
+      activeProfileId: activeId,
+      profiles: profs,
+      transactions: parsed.transactions.map(tx => Object.assign({ profileId: activeId }, tx)),
+      udhari: Array.isArray(parsed.udhari) ? parsed.udhari.map(u => Object.assign({ profileId: activeId }, u)) : []
+    };
+  }
+  if (Array.isArray(parsed.transactions)) {
+    return {
+      version: 3,
+      activeProfileId: 'prof_default',
+      profiles: [{ id: 'prof_default', name: 'Personal' }],
+      transactions: parsed.transactions.map(tx => Object.assign({ profileId: 'prof_default' }, tx)),
+      udhari: []
+    };
+  }
+  return null;
 }
 
-/* Persistence */
 function loadState() {
   try {
-    const rawP = SafeStorage.get(KEY_PREFS);
+    const rawP = SafeStorage.get(KEY_PREFS) || SafeStorage.get(LEGACY_PREFS_V2);
     if (rawP) {
-      const parsed = JSON.parse(rawP);
-      prefs = Object.assign({}, prefs, parsed);
+      const p = JSON.parse(rawP);
+      prefs = Object.assign({}, prefs, p);
       if (!prefs.updateUrl) prefs.updateUrl = DEFAULT_UPDATE_URL;
+      if (!prefs.splashSpeed) prefs.splashSpeed = 'normal';
     }
   } catch (_) {}
 
+  let loaded = false;
   try {
-    const rawT = SafeStorage.get(KEY_TX);
-    if (rawT) {
-      const parsed = JSON.parse(rawT);
-      if (Array.isArray(parsed)) transactions = parsed;
+    const rawV3 = SafeStorage.get(KEY_DATA_V3);
+    if (rawV3) {
+      const norm = normalizeImportedData(JSON.parse(rawV3));
+      if (norm) { appData = norm; loaded = true; }
     }
   } catch (_) {}
 
-  if (!SafeStorage.get(KEY_SEEDED) && transactions.length === 0) {
-    transactions = buildSampleData();
-    SafeStorage.set(KEY_SEEDED, '1');
-    saveTransactions(false);
+  if (!loaded) {
+    try {
+      if (window.AndroidBridge && typeof window.AndroidBridge.readInternalVault === 'function') {
+        const nativeRaw = window.AndroidBridge.readInternalVault();
+        if (nativeRaw) {
+          const norm = normalizeImportedData(JSON.parse(nativeRaw));
+          if (norm) {
+            appData = norm;
+            SafeStorage.set(KEY_DATA_V3, JSON.stringify(appData));
+            loaded = true;
+          }
+        }
+      }
+    } catch (_) {}
   }
+
+  if (!loaded) {
+    try {
+      const legacy = SafeStorage.get(LEGACY_TX_V2);
+      if (legacy) {
+        const norm = normalizeImportedData(JSON.parse(legacy));
+        if (norm) {
+          appData = norm;
+          prefs.onboarded = true;
+          savePrefs();
+          saveData(false);
+          loaded = true;
+        }
+      }
+    } catch (_) {}
+  }
+
+  refreshVaultStatus();
 }
 
 function savePrefs() {
   SafeStorage.set(KEY_PREFS, JSON.stringify(prefs));
 }
 
-function saveTransactions(triggerSync = true) {
-  SafeStorage.set(KEY_TX, JSON.stringify(transactions));
-  if (triggerSync && prefs.syncUrl) {
-    prefs.pendingSync = (prefs.pendingSync || 0) + 1;
-    savePrefs();
-    updateSyncStatusUI();
-    if (navigator.onLine) syncToGoogleSheet(true);
-  }
-}
-
-function buildSampleData() {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = now.getMonth();
-  const todayStr = getLocalDateStr(now);
-  const todayDay = now.getDate();
-
-  const list = [];
-  let seq = 1;
-  function mk(year, month, day, time, type, mode, note, amount) {
-    const maxDay = new Date(year, month + 1, 0).getDate();
-    const safeDay = Math.min(Math.max(1, day), maxDay);
-    list.push({
-      id: 'tx_' + Date.now() + '_' + (seq++),
-      date: `${year}-${pad2(month + 1)}-${pad2(safeDay)}`,
-      time,
-      type,
-      mode,
-      note,
-      amount: roundMoney(amount)
-    });
-  }
-
-  // 4 prior months for Monthly Chart + Carry-Forward (+₹350 into current month)
-  const pastSpends = [
-    { off: -4, inc: 2500, sp: 2420 },
-    { off: -3, inc: 2800, sp: 2710 },
-    { off: -2, inc: 3000, sp: 2920 },
-    { off: -1, inc: 3200, sp: 3100 }
-  ];
-  pastSpends.forEach(p => {
-    const d = new Date(y, m + p.off, 1);
-    mk(d.getFullYear(), d.getMonth(), 1, '09:00 AM', 'income', 'upi', 'Monthly Budget', p.inc);
-    mk(d.getFullYear(), d.getMonth(), 5, '10:30 AM', 'expense', 'cash', 'Bus & travel pass', Math.round(p.sp * 0.35));
-    mk(d.getFullYear(), d.getMonth(), 14, '01:15 PM', 'expense', 'upi', 'Food & canteen', Math.round(p.sp * 0.4));
-    mk(d.getFullYear(), d.getMonth(), 22, '06:00 PM', 'expense', 'cash', 'Books & personal', p.sp - Math.round(p.sp * 0.35) - Math.round(p.sp * 0.4));
+function buildExportPayload() {
+  return JSON.stringify({
+    app: 'JebCheck',
+    version: 3,
+    appVersion: APP_VERSION,
+    exportedAt: new Date().toISOString(),
+    activeProfileId: appData.activeProfileId,
+    profiles: appData.profiles,
+    transactions: appData.transactions,
+    udhari: appData.udhari
   });
-
-  // Current month entries
-  mk(y, m, 1, '09:10 AM', 'income', 'upi', 'Monthly Budget', 3000);
-  if (todayDay > 2) mk(y, m, 2, '08:40 AM', 'expense', 'cash', 'Bus ticket', 34);
-  if (todayDay > 4) mk(y, m, 4, '04:20 PM', 'expense', 'cash', 'Chai & snacks', 45);
-  if (todayDay > 6) mk(y, m, 6, '01:10 PM', 'expense', 'upi', 'Notebook & pens', 180);
-  if (todayDay > 9) mk(y, m, 9, '07:45 PM', 'expense', 'upi', 'Mobile recharge', 299);
-  if (todayDay > 12) mk(y, m, 12, '12:30 PM', 'expense', 'cash', 'Lunch', 110);
-  if (todayDay > 15) mk(y, m, 15, '05:15 PM', 'expense', 'upi', 'Cold coffee', 90);
-  if (todayDay > 18) mk(y, m, 18, '09:05 AM', 'expense', 'cash', 'Bus ticket', 34);
-  if (todayDay > 21) mk(y, m, 21, '06:10 PM', 'expense', 'upi', 'Photocopy & prints', 160);
-  if (todayDay > 24) mk(y, m, 24, '11:00 AM', 'expense', 'cash', 'Fruit juice', 30);
-  if (todayDay > 26) mk(y, m, 26, '04:40 PM', 'expense', 'cash', 'Auto fare', 60);
-  if (todayDay > 28) {
-    mk(y, m, 28, '03:20 PM', 'income', 'upi', 'Extra Cash-in', 500);
-    mk(y, m, 28, '07:30 PM', 'expense', 'cash', 'Snacks with friends', 110);
-  } else {
-    mk(y, m, 1, '03:20 PM', 'income', 'cash', 'Pocket cash', 500);
-  }
-
-  // 3 Entries for Today
-  list.push({ id: 'tx_today_1', date: todayStr, time: '08:45 AM', type: 'expense', mode: 'cash', note: 'Bus ticket', amount: 30 });
-  list.push({ id: 'tx_today_2', date: todayStr, time: '11:20 AM', type: 'expense', mode: 'cash', note: 'Chai & snacks', amount: 40 });
-  list.push({ id: 'tx_today_3', date: todayStr, time: '01:35 PM', type: 'expense', mode: 'upi', note: 'Lunch', amount: 120 });
-
-  return list;
 }
+
+function saveData(triggerVault = true) {
+  SafeStorage.set(KEY_DATA_V3, JSON.stringify(appData));
+  if (triggerVault) {
+    try {
+      if (window.AndroidBridge && typeof window.AndroidBridge.saveVaultBackup === 'function') {
+        window.AndroidBridge.saveVaultBackup(buildExportPayload(), getLocalDateStr(), getLocalTimeStr());
+      }
+    } catch (_) {}
+  }
+}
+
+function refreshVaultStatus() {
+  try {
+    if (window.AndroidBridge && typeof window.AndroidBridge.getVaultStatus === 'function') {
+      const raw = window.AndroidBridge.getVaultStatus();
+      if (raw) vaultStatus = JSON.parse(raw);
+    }
+  } catch (_) {}
+  updateVaultUI();
+}
+
+function updateVaultUI() {
+  const rowSub = document.getElementById('vaultRowSub');
+  const title = document.getElementById('vaultStatusTitle');
+  const desc = document.getElementById('vaultStatusDesc');
+  const discBtn = document.getElementById('disconnectVaultBtn');
+  const pickBtn = document.getElementById('pickVaultBtn');
+  if (!rowSub) return;
+
+  if (vaultStatus.connected) {
+    const snaps = vaultStatus.snapshotCount || 0;
+    const savedTxt = vaultStatus.lastSaved ? ` • ${vaultStatus.lastSaved}` : '';
+    rowSub.textContent = `${vaultStatus.folderName}${savedTxt} (${snaps}d)`;
+    title.textContent = `Connected: ${vaultStatus.folderName}`;
+    desc.textContent = vaultStatus.lastSaved
+      ? `Last auto-backup at ${vaultStatus.lastSaved} • ${snaps} daily snapshot(s) kept (max 7 days).`
+      : 'Auto-backup active. Every change saves immediately.';
+    discBtn.style.display = 'inline-flex';
+    pickBtn.textContent = prefs.lang === 'hi' ? 'फोल्डर बदलें' : 'Change Safe Folder';
+  } else {
+    rowSub.textContent = prefs.lang === 'hi' ? 'फोन फोल्डर सेट करें' : 'Tap to set phone folder';
+    title.textContent = prefs.lang === 'hi' ? 'फोल्डर सेट नहीं है' : 'Not connected';
+    desc.textContent = prefs.lang === 'hi'
+      ? 'फोन के Documents में एक फोल्डर चुनें — हर एंट्री अपने आप सेव होगी (आखिरी 7 दिन)।'
+      : 'Pick a folder in Documents — every change auto-saves with last 7 days snapshots.';
+    discBtn.style.display = 'none';
+    pickBtn.textContent = t('setSafeFolder');
+  }
+}
+
+window.onVaultFolderSelected = function(statusB64) {
+  try { vaultStatus = JSON.parse(fromBase64Utf8(statusB64)); } catch (_) {}
+  saveData(true);
+  updateVaultUI();
+  renderVaultSnapshots();
+  showToast(prefs.lang === 'hi' ? 'सेफ फोल्डर कनेक्ट हो गया' : 'Safe folder connected & backed up');
+};
+
+window.onVaultSaved = function(statusB64) {
+  try { vaultStatus = JSON.parse(fromBase64Utf8(statusB64)); } catch (_) {}
+  updateVaultUI();
+  if (document.getElementById('vaultSheet').classList.contains('open')) renderVaultSnapshots();
+};
+
+window.onVaultRestored = function(contentB64) {
+  try {
+    const parsed = JSON.parse(fromBase64Utf8(contentB64));
+    const norm = normalizeImportedData(parsed);
+    if (!norm) throw new Error('Invalid');
+    appData = norm;
+    saveData(false);
+    renderAll();
+    closeModal('vaultSheet');
+    showToast(prefs.lang === 'hi' ? 'बैकअप रिस्टोर हो गया' : 'Backup restored successfully');
+  } catch (_) {
+    showToast('Invalid backup file');
+  }
+};
+
+window.onVaultRestoreError = function(msg) {
+  showToast(msg || 'Restore failed');
+};
 
 /* Financial Math */
 function getMonthSummary(y, m) {
   const targetStart = `${y}-${pad2(m + 1)}-01`;
   const targetPrefix = monthKey(y, m);
+  const txs = activeTransactions();
 
   let cfCash = 0, cfUpi = 0;
   let incCash = 0, incUpi = 0;
   let expCash = 0, expUpi = 0;
 
-  transactions.forEach(tx => {
+  txs.forEach(tx => {
     const amt = roundMoney(tx.amount);
     if (tx.date < targetStart) {
-      if (tx.type === 'income') {
-        if (tx.mode === 'upi') cfUpi += amt; else cfCash += amt;
-      } else {
-        if (tx.mode === 'upi') cfUpi -= amt; else cfCash -= amt;
-      }
+      if (tx.type === 'income') { if (tx.mode === 'upi') cfUpi += amt; else cfCash += amt; }
+      else { if (tx.mode === 'upi') cfUpi -= amt; else cfCash -= amt; }
     } else if (tx.date.startsWith(targetPrefix)) {
-      if (tx.type === 'income') {
-        if (tx.mode === 'upi') incUpi += amt; else incCash += amt;
-      } else {
-        if (tx.mode === 'upi') expUpi += amt; else expCash += amt;
-      }
+      if (tx.type === 'income') { if (tx.mode === 'upi') incUpi += amt; else incCash += amt; }
+      else { if (tx.mode === 'upi') expUpi += amt; else expCash += amt; }
     }
   });
 
@@ -2034,29 +2691,46 @@ function getMonthSummary(y, m) {
   return { carryTotal, added, spent, totalAvailable, left, leftCash, leftUpi, expCash: roundMoney(expCash), expUpi: roundMoney(expUpi) };
 }
 
-/* Rendering */
+/* Preferences & UI Apply */
 function applyPreferences() {
-  document.body.classList.toggle('light', prefs.theme === 'light');
+  const isLight = prefs.theme === 'light';
+  document.body.classList.toggle('light', isLight);
+  try {
+    if (window.AndroidBridge && typeof window.AndroidBridge.setSystemBars === 'function') {
+      window.AndroidBridge.setSystemBars(isLight);
+    }
+  } catch (_) {}
+
   document.body.classList.remove('size-large', 'size-xl');
   if (prefs.numSize === 'large') document.body.classList.add('size-large');
   if (prefs.numSize === 'xl') document.body.classList.add('size-xl');
 
   document.getElementById('langBtn').textContent = prefs.lang === 'hi' ? 'हि' : 'EN';
-  document.getElementById('themeBtn').textContent = prefs.theme === 'light' ? '☀' : '☾';
+  document.getElementById('themeBtn').textContent = isLight ? '☀' : '☾';
 
   document.getElementById('szNormal').classList.toggle('active', prefs.numSize === 'normal');
   document.getElementById('szLarge').classList.toggle('active', prefs.numSize === 'large');
   document.getElementById('szXl').classList.toggle('active', prefs.numSize === 'xl');
 
+  document.getElementById('spNormal').classList.toggle('active', prefs.splashSpeed === 'normal');
+  document.getElementById('spFast').classList.toggle('active', prefs.splashSpeed === 'fast');
+  document.getElementById('spOff').classList.toggle('active', prefs.splashSpeed === 'off');
+
   document.getElementById('carryForwardToggle').checked = !!prefs.carryForward;
   document.getElementById('nightNudgeToggle').checked = !!prefs.nightEnabled;
   document.getElementById('nightNudgeTime').value = prefs.nightTime || '21:30';
-  document.getElementById('smartSkipToggle').checked = !!prefs.smartSkip;
+  document.getElementById('nightTimeSub').textContent = prefs.nightTime || '21:30';
   document.getElementById('lowBalToggle').checked = !!prefs.lowBalEnabled;
   document.getElementById('lowBalLimitInput').value = prefs.lowBalLimit ?? 200;
-  document.getElementById('newMonthToggle').checked = !!prefs.newMonthEnabled;
-  document.getElementById('syncUrlInput').value = prefs.syncUrl || '';
-  document.getElementById('updateUrlInput').value = prefs.updateUrl || DEFAULT_UPDATE_URL;
+
+  document.getElementById('devOptionsRow').style.display = prefs.devMode ? 'flex' : 'none';
+  document.getElementById('devEnabledToggle').checked = !!prefs.devMode;
+  document.getElementById('devUpdateUrlInput').value = prefs.updateUrl || DEFAULT_UPDATE_URL;
+
+  const prof = activeProfile();
+  document.getElementById('headerProfName').textContent = prof.name;
+  document.getElementById('headerProfAvatar').textContent = (prof.name || 'P').charAt(0).toUpperCase();
+  document.getElementById('profilesRowSub').textContent = appData.profiles.map(p => p.name).join(', ');
 
   document.querySelectorAll('[data-i18n]').forEach(el => {
     const key = el.getAttribute('data-i18n');
@@ -2064,24 +2738,28 @@ function applyPreferences() {
   });
   document.getElementById('expNote').placeholder = t('notePlaceholder');
   document.getElementById('billSearchInput').placeholder = t('searchPlaceholder');
+  document.getElementById('udhariSearchInput').placeholder = t('udSearchPlaceholder');
 
   const now = new Date();
   const months = prefs.lang === 'hi' ? MONTHS_HI : MONTHS_EN;
   document.getElementById('headerDate').textContent = `${now.getDate()} ${months[now.getMonth()]}`;
 
-  updateSyncStatusUI();
+  updateVaultUI();
 }
 
 function renderAll() {
   applyPreferences();
   renderHome();
   renderBill();
+  renderUdhari();
 }
 
+/* Home Render */
 function renderHome() {
   const now = new Date();
   const todayStr = getLocalDateStr(now);
   const sum = getMonthSummary(now.getFullYear(), now.getMonth());
+  const txs = activeTransactions();
 
   const balEl = document.getElementById('heroBalance');
   balEl.textContent = fmtINR(sum.left);
@@ -2091,54 +2769,39 @@ function renderHome() {
   document.getElementById('heroUpi').textContent = fmtINR(sum.leftUpi);
 
   let pct = 0;
-  if (sum.totalAvailable > 0) {
-    pct = Math.max(0, Math.min(100, Math.round((sum.left / sum.totalAvailable) * 100)));
-  } else if (sum.left > 0) {
-    pct = 100;
-  }
+  if (sum.totalAvailable > 0) pct = Math.max(0, Math.min(100, Math.round((sum.left / sum.totalAvailable) * 100)));
+  else if (sum.left > 0) pct = 100;
   document.getElementById('heroPct').textContent = pct + '%';
   const bar = document.getElementById('heroBar');
   bar.style.width = pct + '%';
   bar.style.background = pct <= 20 ? 'var(--red)' : pct <= 45 ? 'var(--amber)' : 'var(--accent)';
 
-  // Low balance banner
   const lowBanner = document.getElementById('lowBalBanner');
-  if (prefs.lowBalEnabled && sum.left <= (Number(prefs.lowBalLimit) || 0)) {
+  if (prefs.lowBalEnabled && sum.totalAvailable > 0 && sum.left <= (Number(prefs.lowBalLimit) || 0)) {
     lowBanner.classList.add('show');
     document.getElementById('lowBalText').textContent = prefs.lang === 'hi'
-      ? `कम बैलेंस: सिर्फ ${fmtINR(sum.left)} बचे हैं`
-      : `Low balance: only ${fmtINR(sum.left)} left`;
+      ? `कम बैलेंस: ${fmtINR(sum.left)} बचे हैं`
+      : `Low balance: ${fmtINR(sum.left)} left`;
   } else {
     lowBanner.classList.remove('show');
   }
 
-  // Today entries & totals
-  const todayTxs = transactions
-    .filter(tx => tx.date === todayStr)
-    .slice()
-    .reverse();
-
-  const todaySpent = roundMoney(
-    todayTxs.filter(tx => tx.type === 'expense').reduce((a, b) => a + b.amount, 0)
-  );
+  const todayTxs = txs.filter(tx => tx.date === todayStr).slice().reverse();
+  const todaySpent = roundMoney(todayTxs.filter(tx => tx.type === 'expense').reduce((a, b) => a + b.amount, 0));
   document.getElementById('homeTodaySpend').textContent = fmtINR(todaySpent);
   document.getElementById('homeMonthSpend').textContent = fmtINR(sum.spent);
   document.getElementById('todayCount').textContent = String(todayTxs.length);
 
-  // Recent quick-fill pills (up to 3 unique recent expenses)
   const pillsWrap = document.getElementById('recentPills');
   const seen = new Set();
   const recent = [];
-  for (let i = transactions.length - 1; i >= 0 && recent.length < 3; i--) {
-    const tx = transactions[i];
-    if (tx.type !== 'expense') continue;
+  for (let i = txs.length - 1; i >= 0 && recent.length < 3; i--) {
+    const tx = txs[i];
+    if (tx.type !== 'expense' || tx.linkedUdhariId) continue;
     const label = (tx.note || '').trim();
     if (!label) continue;
     const key = `${tx.amount}|${label.toLowerCase()}`;
-    if (!seen.has(key)) {
-      seen.add(key);
-      recent.push(tx);
-    }
+    if (!seen.has(key)) { seen.add(key); recent.push(tx); }
   }
   pillsWrap.innerHTML = recent.map((tx, idx) =>
     `<button class="recent-pill num" onclick="quickFillRecent(${idx})">₹${tx.amount} ${escHtml(tx.note)}</button>`
@@ -2146,11 +2809,7 @@ function renderHome() {
   pillsWrap._items = recent;
 
   const listEl = document.getElementById('todayList');
-  if (!todayTxs.length) {
-    listEl.innerHTML = `<div class="empty-state">${t('emptyToday')}</div>`;
-  } else {
-    listEl.innerHTML = todayTxs.map(renderTxRow).join('');
-  }
+  listEl.innerHTML = todayTxs.length ? todayTxs.map(renderTxRow).join('') : `<div class="empty-state">${t('emptyToday')}</div>`;
 }
 
 function renderTxRow(tx) {
@@ -2169,22 +2828,34 @@ function renderTxRow(tx) {
       </div>
       <div class="tx-right">
         <div class="tx-amount num ${isInc ? 'income' : ''}">${amtText}</div>
-        <button class="del-btn" aria-label="Delete" onclick="event.stopPropagation(); deleteTx('${tx.id}')">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polyline points="3 6 5 6 21 6"></polyline>
-            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
-            <path d="M10 11v6M14 11v6"></path>
-          </svg>
-        </button>
       </div>
     </div>
   `;
 }
 
+/* Bill / Hisab Render */
+function getFilteredBillTxs() {
+  const prefix = monthKey(billYear, billMonth);
+  let filtered = activeTransactions().filter(tx => tx.date.startsWith(prefix));
+  if (selectedCalDate && selectedCalDate.startsWith(prefix)) {
+    filtered = filtered.filter(tx => tx.date === selectedCalDate);
+  }
+  if (billFilter === 'cash') filtered = filtered.filter(tx => tx.type === 'expense' && tx.mode === 'cash');
+  else if (billFilter === 'upi') filtered = filtered.filter(tx => tx.type === 'expense' && tx.mode === 'upi');
+  else if (billFilter === 'add') filtered = filtered.filter(tx => tx.type === 'income');
+
+  const q = billSearch.trim().toLowerCase();
+  if (q) {
+    filtered = filtered.filter(tx =>
+      (tx.note || '').toLowerCase().includes(q) || String(tx.amount).includes(q)
+    );
+  }
+  return filtered;
+}
+
 function renderBill() {
   const months = prefs.lang === 'hi' ? MONTHS_HI : MONTHS_EN;
   document.getElementById('billMonthLabel').textContent = `${months[billMonth]} ${billYear}`;
-
   document.getElementById('viewCalBtn').classList.toggle('active', billView === 'calendar');
   document.getElementById('viewChartBtn').classList.toggle('active', billView === 'chart');
   document.getElementById('calendarPane').style.display = billView === 'calendar' ? 'block' : 'none';
@@ -2207,7 +2878,6 @@ function renderBill() {
 
   if (billView === 'calendar') renderCalendar();
   else renderChart();
-
   renderBillList();
 }
 
@@ -2219,10 +2889,11 @@ function renderCalendar() {
   const daysInMonth = new Date(billYear, billMonth + 1, 0).getDate();
   const firstDow = new Date(billYear, billMonth, 1).getDay();
   const todayStr = getLocalDateStr();
+  const txs = activeTransactions();
 
   const dailyMap = {};
   let maxDaySpend = 0;
-  transactions.forEach(tx => {
+  txs.forEach(tx => {
     if (tx.type === 'expense' && tx.date.startsWith(prefix)) {
       dailyMap[tx.date] = roundMoney((dailyMap[tx.date] || 0) + tx.amount);
       if (dailyMap[tx.date] > maxDaySpend) maxDaySpend = dailyMap[tx.date];
@@ -2231,7 +2902,6 @@ function renderCalendar() {
 
   let html = '';
   for (let i = 0; i < firstDow; i++) html += `<div class="cal-cell empty"></div>`;
-
   for (let d = 1; d <= daysInMonth; d++) {
     const ds = `${prefix}-${pad2(d)}`;
     const spend = dailyMap[ds] || 0;
@@ -2256,7 +2926,7 @@ function renderCalendar() {
     const dt = parseLocalDate(selectedCalDate);
     const months = prefs.lang === 'hi' ? MONTHS_HI : MONTHS_EN;
     document.getElementById('calDateChipText').textContent =
-      (prefs.lang === 'hi' ? 'दिख रहा है: ' : 'Showing: ') + `${dt.getDate()} ${months[dt.getMonth()]}`;
+      (prefs.lang === 'hi' ? 'तारीख: ' : 'Date: ') + `${dt.getDate()} ${months[dt.getMonth()]}`;
     chip.classList.add('show');
   } else {
     chip.classList.remove('show');
@@ -2269,6 +2939,7 @@ function renderChart() {
   document.getElementById('compareToggleBtn').classList.toggle('active', compareMode);
 
   const months = prefs.lang === 'hi' ? MONTHS_HI : MONTHS_EN;
+  const txs = activeTransactions();
   let bars = [];
 
   if (chartMode === 'daily') {
@@ -2277,7 +2948,7 @@ function renderChart() {
     for (let d = 1; d <= daysInMonth; d++) {
       const ds = `${prefix}-${pad2(d)}`;
       let cash = 0, upi = 0;
-      transactions.forEach(tx => {
+      txs.forEach(tx => {
         if (tx.type === 'expense' && tx.date === ds) {
           if (tx.mode === 'upi') upi += tx.amount; else cash += tx.amount;
         }
@@ -2286,9 +2957,7 @@ function renderChart() {
         key: ds,
         shortLabel: (d === 1 || d % 5 === 0 || d === daysInMonth) ? String(d) : '',
         fullLabel: `${d} ${months[billMonth]}`,
-        cash: roundMoney(cash),
-        upi: roundMoney(upi),
-        total: roundMoney(cash + upi)
+        cash: roundMoney(cash), upi: roundMoney(upi), total: roundMoney(cash + upi)
       });
     }
   } else {
@@ -2297,26 +2966,21 @@ function renderChart() {
       const y = dt.getFullYear(), m = dt.getMonth();
       const prefix = monthKey(y, m);
       let cash = 0, upi = 0;
-      transactions.forEach(tx => {
+      txs.forEach(tx => {
         if (tx.type === 'expense' && tx.date.startsWith(prefix)) {
           if (tx.mode === 'upi') upi += tx.amount; else cash += tx.amount;
         }
       });
       bars.push({
-        key: prefix,
-        shortLabel: months[m],
-        fullLabel: `${months[m]} ${y}`,
-        cash: roundMoney(cash),
-        upi: roundMoney(upi),
-        total: roundMoney(cash + upi)
+        key: prefix, shortLabel: months[m], fullLabel: `${months[m]} ${y}`,
+        cash: roundMoney(cash), upi: roundMoney(upi), total: roundMoney(cash + upi)
       });
     }
   }
 
-  // Ensure default selection exists
   if (!bars.some(b => b.key === chartSelectedA)) {
-    const nonZero = bars.filter(b => b.total > 0);
-    chartSelectedA = nonZero.length ? nonZero[nonZero.length - 1].key : (bars[bars.length - 1]?.key || null);
+    const nz = bars.filter(b => b.total > 0);
+    chartSelectedA = nz.length ? nz[nz.length - 1].key : (bars[bars.length - 1]?.key || null);
   }
   if (compareMode && (!chartSelectedB || !bars.some(b => b.key === chartSelectedB) || chartSelectedB === chartSelectedA)) {
     const others = bars.filter(b => b.key !== chartSelectedA && b.total > 0);
@@ -2324,10 +2988,7 @@ function renderChart() {
   }
 
   const maxVal = Math.max(10, ...bars.map(b => b.total));
-  const svgW = 320;
-  const svgH = 118;
-  const padB = 18;
-  const plotH = svgH - padB - 6;
+  const svgW = 320, svgH = 116, padB = 18, plotH = svgH - padB - 6;
   const step = svgW / bars.length;
   const barW = Math.max(4, Math.min(26, step * 0.66));
 
@@ -2336,20 +2997,17 @@ function renderChart() {
     const h = b.total > 0 ? Math.max(4, (b.total / maxVal) * plotH) : 2;
     const x = i * step + (step - barW) / 2;
     const y = svgH - padB - h;
-
-    let fill = b.total > 0 ? 'rgba(16,185,129,0.45)' : 'rgba(142,154,168,0.18)';
+    let fill = b.total > 0 ? 'rgba(16,185,129,0.45)' : 'rgba(139,151,166,0.18)';
     if (b.key === chartSelectedA) fill = '#10B981';
     else if (compareMode && b.key === chartSelectedB) fill = '#3B82F6';
-
     rects += `
       <g class="chart-bar-hit" onclick="selectChartBar('${b.key}')" style="cursor:pointer;">
         <rect x="${i * step}" y="0" width="${step}" height="${svgH}" fill="transparent"></rect>
         <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="${fill}"></rect>
-        ${b.shortLabel ? `<text x="${(i * step + step / 2).toFixed(1)}" y="${svgH - 4}" text-anchor="middle" fill="#8E9AA8" font-size="9">${b.shortLabel}</text>` : ''}
+        ${b.shortLabel ? `<text x="${(i * step + step / 2).toFixed(1)}" y="${svgH - 4}" text-anchor="middle" fill="#8B97A6" font-size="9">${b.shortLabel}</text>` : ''}
       </g>
     `;
   });
-
   document.getElementById('chartSvgWrap').innerHTML =
     `<svg viewBox="0 0 ${svgW} ${svgH}" width="100%" height="100%" preserveAspectRatio="none">${rects}</svg>`;
 
@@ -2364,13 +3022,11 @@ function renderChart() {
       const color = diff > 0 ? 'var(--red)' : diff < 0 ? 'var(--accent)' : 'var(--muted)';
       const sign = diff > 0 ? '+' : '';
       readout.innerHTML = `
-        <span><strong style="color:var(--accent)">${barA.fullLabel}</strong>: ${fmtINR(barA.total)} vs <strong style="color:var(--blue)">${barB.fullLabel}</strong>: ${fmtINR(barB.total)}</span>
+        <span><strong style="color:var(--accent)">${barA.fullLabel}</strong> ${fmtINR(barA.total)} vs <strong style="color:var(--blue)">${barB.fullLabel}</strong> ${fmtINR(barB.total)}</span>
         <strong style="color:${color}">${sign}${fmtINR(diff)} (${sign}${pct}%)</strong>
       `;
     } else {
-      readout.textContent = prefs.lang === 'hi'
-        ? 'तुलना के लिए किन्हीं 2 बार पर टैप करें'
-        : 'Tap any 2 bars to compare side-by-side';
+      readout.textContent = prefs.lang === 'hi' ? 'तुलना के लिए 2 बार चुनें' : 'Tap any 2 bars to compare';
     }
   } else if (barA) {
     readout.innerHTML = `
@@ -2383,47 +3039,26 @@ function renderChart() {
 
   const totalCash = roundMoney(bars.reduce((s, b) => s + b.cash, 0));
   const totalUpi = roundMoney(bars.reduce((s, b) => s + b.upi, 0));
-  const grand = roundMoney(totalCash + totalUpi);
   document.getElementById('chartSplitFoot').innerHTML = `
     <span>${t('cash')}: <strong>${fmtINR(totalCash)}</strong></span>
     <span>${t('upi')}: <strong>${fmtINR(totalUpi)}</strong></span>
-    <span>Total: <strong>${fmtINR(grand)}</strong></span>
+    <span>Total: <strong>${fmtINR(totalCash + totalUpi)}</strong></span>
   `;
 }
 
 function renderBillList() {
-  const prefix = monthKey(billYear, billMonth);
-  let filtered = transactions.filter(tx => tx.date.startsWith(prefix));
-
-  if (selectedCalDate && selectedCalDate.startsWith(prefix)) {
-    filtered = filtered.filter(tx => tx.date === selectedCalDate);
-  }
-  if (billFilter === 'cash') filtered = filtered.filter(tx => tx.type === 'expense' && tx.mode === 'cash');
-  else if (billFilter === 'upi') filtered = filtered.filter(tx => tx.type === 'expense' && tx.mode === 'upi');
-  else if (billFilter === 'add') filtered = filtered.filter(tx => tx.type === 'income');
-
-  const q = billSearch.trim().toLowerCase();
-  if (q) {
-    filtered = filtered.filter(tx => {
-      const noteMatch = (tx.note || '').toLowerCase().includes(q);
-      const amtStr = String(tx.amount);
-      const amtMatch = amtStr === q || amtStr.includes(q);
-      return noteMatch || amtMatch;
-    });
-  }
-
-  // Update Filter Pills & Status
+  const filtered = getFilteredBillTxs();
   ['All','Cash','Upi','Add'].forEach(k => {
     document.getElementById('flt' + k).classList.toggle('active', billFilter === k.toLowerCase());
   });
+  const q = billSearch.trim();
   document.getElementById('searchClearBtn').style.display = q ? 'inline-block' : 'none';
 
   const statusRow = document.getElementById('filterStatusRow');
   const isFiltered = billFilter !== 'all' || !!q || !!selectedCalDate;
   if (isFiltered) {
     const matchTotal = roundMoney(filtered.reduce((a, b) => a + b.amount, 0));
-    document.getElementById('filterStatusText').textContent =
-      `${filtered.length} ${prefs.lang === 'hi' ? 'एंट्री' : 'matches'} • ${fmtINR(matchTotal)}`;
+    document.getElementById('filterStatusText').textContent = `${filtered.length} • ${fmtINR(matchTotal)}`;
     statusRow.classList.add('show');
   } else {
     statusRow.classList.remove('show');
@@ -2435,13 +3070,11 @@ function renderBillList() {
     return;
   }
 
-  // Group by date descending
   const groups = {};
   filtered.forEach(tx => {
     if (!groups[tx.date]) groups[tx.date] = [];
     groups[tx.date].push(tx);
   });
-
   const sortedDates = Object.keys(groups).sort((a, b) => b.localeCompare(a));
   const days = prefs.lang === 'hi' ? DAYS_HI : DAYS_EN;
   const months = prefs.lang === 'hi' ? MONTHS_HI : MONTHS_EN;
@@ -2461,30 +3094,387 @@ function renderBillList() {
   }).join('');
 }
 
-/* Entry Actions */
+/* Udhari Render & Logic */
+function udhariRemaining(u) {
+  return Math.max(0, roundMoney((Number(u.amount) || 0) - (Number(u.settledAmount) || 0)));
+}
+
+function renderUdhari() {
+  const all = activeUdhariList();
+  let recTotal = 0, payTotal = 0;
+  all.forEach(u => {
+    const rem = udhariRemaining(u);
+    if (rem > 0) {
+      if (u.direction === 'given') recTotal += rem;
+      else payTotal += rem;
+    }
+  });
+  document.getElementById('udhariReceiveTotal').textContent = fmtINR(recTotal);
+  document.getElementById('udhariPayTotal').textContent = fmtINR(payTotal);
+
+  ['All','Given','Taken','Settled'].forEach(k => {
+    document.getElementById('uflt' + k).classList.toggle('active', udhariFilter === k.toLowerCase());
+  });
+  const q = udhariSearch.trim().toLowerCase();
+  document.getElementById('udhariSearchClear').style.display = q ? 'inline-block' : 'none';
+
+  let list = all.slice().reverse();
+  if (udhariFilter === 'given') list = list.filter(u => u.direction === 'given' && udhariRemaining(u) > 0);
+  else if (udhariFilter === 'taken') list = list.filter(u => u.direction === 'taken' && udhariRemaining(u) > 0);
+  else if (udhariFilter === 'settled') list = list.filter(u => udhariRemaining(u) === 0);
+
+  if (q) {
+    list = list.filter(u =>
+      (u.person || '').toLowerCase().includes(q) ||
+      (u.note || '').toLowerCase().includes(q) ||
+      String(u.amount).includes(q)
+    );
+  }
+
+  const wrap = document.getElementById('udhariList');
+  if (!list.length) {
+    wrap.innerHTML = `<div class="empty-state">${t('emptyUdhari')}</div>`;
+    return;
+  }
+
+  const months = prefs.lang === 'hi' ? MONTHS_HI : MONTHS_EN;
+  wrap.innerHTML = list.map(u => {
+    const rem = udhariRemaining(u);
+    const isSettled = rem === 0;
+    const isGiven = u.direction === 'given';
+    const dt = parseLocalDate(u.date);
+    const dateTxt = `${dt.getDate()} ${months[dt.getMonth()]}`;
+    const title = u.person ? u.person : (u.note ? u.note : (isGiven ? t('diyaOpt') : t('liyaOpt')));
+    const subNote = u.person && u.note ? u.note : '';
+    const statusBadge = isSettled
+      ? `<span class="badge done">${t('settled')}</span>`
+      : `<span class="badge ${isGiven ? 'given' : 'taken'}">${isGiven ? t('lenaHai') : t('denaHai')}</span>`;
+    return `
+      <div class="udhari-card" onclick="openUdhariDetail('${u.id}')">
+        <div class="udhari-card-top">
+          <div class="tx-left">
+            <div class="tx-note">${escHtml(title)}</div>
+            <div class="tx-meta">
+              ${statusBadge}
+              <span class="badge ${u.mode === 'upi' ? 'upi' : 'cash'}">${u.mode === 'upi' ? t('upi') : t('cash')}</span>
+              <span>${dateTxt}</span>
+            </div>
+          </div>
+          <div style="text-align:right;">
+            <div class="tx-amount num ${isSettled ? '' : (isGiven ? 'given' : 'taken')}" style="${isSettled ? 'opacity:0.55;text-decoration:line-through;' : ''}">
+              ${fmtINR(isSettled ? u.amount : rem)}
+            </div>
+            ${!isSettled && u.settledAmount > 0 ? `<div style="font-size:11px;color:var(--muted);" class="num">of ${fmtINR(u.amount)}</div>` : ''}
+          </div>
+        </div>
+        ${subNote ? `<div class="udhari-card-sub"><span>${escHtml(subNote)}</span></div>` : ''}
+      </div>
+    `;
+  }).join('');
+}
+
+function setUdhariFilter(f) { udhariFilter = f; renderUdhari(); }
+function onUdhariSearch() { udhariSearch = document.getElementById('udhariSearchInput').value; renderUdhari(); }
+function clearUdhariSearch() { udhariSearch = ''; document.getElementById('udhariSearchInput').value = ''; renderUdhari(); }
+
+function setUdhariDir(d) {
+  udDir = d;
+  document.getElementById('udDirGiven').className = 'mode-btn' + (d === 'given' ? ' active green' : '');
+  document.getElementById('udDirTaken').className = 'mode-btn' + (d === 'taken' ? ' active amber' : '');
+  document.getElementById('udAffectHint').textContent = d === 'given'
+    ? (prefs.lang === 'hi' ? 'कैश/UPI बैलेंस से घटेगा' : 'Deduct from Cash/UPI balance')
+    : (prefs.lang === 'hi' ? 'कैश/UPI बैलेंस में जुड़ेगा' : 'Add to Cash/UPI balance');
+}
+function setUdhariMode(m) {
+  udMode = m;
+  document.getElementById('udModeCash').classList.toggle('active', m === 'cash');
+  document.getElementById('udModeUpi').classList.toggle('active', m === 'upi');
+}
+function setSettleMode(m) {
+  udSettleMode = m;
+  document.getElementById('udSetCash').classList.toggle('active', m === 'cash');
+  document.getElementById('udSetUpi').classList.toggle('active', m === 'upi');
+}
+
+function openAddUdhariModal() {
+  haptic();
+  document.getElementById('udAmount').value = '';
+  document.getElementById('udPerson').value = '';
+  document.getElementById('udNote').value = '';
+  document.getElementById('udAffectToggle').checked = false;
+  setUdhariDir('given');
+  setUdhariMode('cash');
+
+  const names = [];
+  const seen = new Set();
+  const list = activeUdhariList();
+  for (let i = list.length - 1; i >= 0 && names.length < 4; i--) {
+    const nm = (list[i].person || '').trim();
+    if (nm && !seen.has(nm.toLowerCase())) { seen.add(nm.toLowerCase()); names.push(nm); }
+  }
+  const wrap = document.getElementById('udNameSuggestions');
+  wrap.innerHTML = names.map(n => `<button class="recent-pill" onclick="document.getElementById('udPerson').value='${escHtml(n).replace(/'/g, "\\'")}'">${escHtml(n)}</button>`).join('');
+
+  openModal('addUdhariModal');
+  setTimeout(() => document.getElementById('udAmount').focus(), 80);
+}
+
+function saveNewUdhari() {
+  const amt = roundMoney(document.getElementById('udAmount').value);
+  if (!(amt > 0)) { showToast(prefs.lang === 'hi' ? 'सही रकम डालें' : 'Enter valid amount'); return; }
+  const person = document.getElementById('udPerson').value.trim();
+  const note = document.getElementById('udNote').value.trim();
+  const affect = document.getElementById('udAffectToggle').checked;
+  const now = new Date();
+  const dateStr = getLocalDateStr(now);
+  const timeStr = getLocalTimeStr(now);
+  const uid = 'ud_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+
+  const entry = {
+    id: uid,
+    profileId: appData.activeProfileId,
+    date: dateStr,
+    time: timeStr,
+    direction: udDir,
+    person,
+    note,
+    amount: amt,
+    settledAmount: 0,
+    mode: udMode,
+    affectBalance: affect,
+    history: [{
+      id: 'uh_' + Date.now(),
+      date: dateStr,
+      time: timeStr,
+      type: 'create',
+      amount: amt,
+      mode: udMode,
+      note,
+      affectBalance: affect
+    }]
+  };
+  appData.udhari.push(entry);
+
+  if (affect) {
+    const label = person ? `${udDir === 'given' ? 'Udhari Diya' : 'Udhari Liya'}: ${person}` : (note || (udDir === 'given' ? 'Udhari Diya' : 'Udhari Liya'));
+    appData.transactions.push({
+      id: 'tx_ud_' + Date.now(),
+      profileId: appData.activeProfileId,
+      date: dateStr,
+      time: timeStr,
+      type: udDir === 'given' ? 'expense' : 'income',
+      mode: udMode,
+      note: label,
+      amount: amt,
+      linkedUdhariId: uid
+    });
+  }
+
+  haptic();
+  saveData(true);
+  closeModal('addUdhariModal');
+  renderAll();
+  showToast(prefs.lang === 'hi' ? 'उधारी सेव हो गई' : 'Udhari saved');
+}
+
+function openUdhariDetail(id) {
+  const u = appData.udhari.find(x => x.id === id);
+  if (!u) return;
+  activeUdhariId = id;
+  haptic();
+
+  const rem = udhariRemaining(u);
+  const isGiven = u.direction === 'given';
+  document.getElementById('udDetTitle').textContent = u.person || u.note || (isGiven ? t('diyaOpt') : t('liyaOpt'));
+  document.getElementById('udDetSub').textContent = `${isGiven ? t('toReceive') : t('toPay')} • ${u.date} ${u.time || ''}`;
+  document.getElementById('udDetTotal').textContent = fmtINR(u.amount);
+  document.getElementById('udDetSettled').textContent = fmtINR(u.settledAmount || 0);
+  const leftEl = document.getElementById('udDetLeft');
+  leftEl.textContent = fmtINR(rem);
+  leftEl.className = 'stat-val num ' + (rem > 0 ? (isGiven ? 'green' : 'red') : '');
+
+  const settleBox = document.getElementById('udSettleBox');
+  if (rem > 0) {
+    settleBox.style.display = 'block';
+    document.getElementById('udSettleAmt').value = rem;
+    document.getElementById('udSettleAffect').checked = !!u.affectBalance;
+    setSettleMode(u.mode || 'cash');
+  } else {
+    settleBox.style.display = 'none';
+  }
+
+  const hist = (u.history || []).slice().reverse();
+  document.getElementById('udDetHistory').innerHTML = hist.map(h => {
+    const label = h.type === 'create'
+      ? (isGiven ? (prefs.lang === 'hi' ? 'उधार दिया' : 'Given') : (prefs.lang === 'hi' ? 'उधार लिया' : 'Taken'))
+      : (isGiven ? (prefs.lang === 'hi' ? 'वापस मिला' : 'Received back') : (prefs.lang === 'hi' ? 'वापस दिया' : 'Paid back'));
+    return `
+      <div class="hist-row">
+        <div>
+          <strong>${label}</strong>
+          <div style="font-size:11px;color:var(--muted);">${h.date} • ${h.time || ''} • ${(h.mode || 'cash').toUpperCase()}</div>
+        </div>
+        <strong class="num">${fmtINR(h.amount)}</strong>
+      </div>
+    `;
+  }).join('');
+
+  const personRow = document.getElementById('udPersonExportRow');
+  if (u.person && activeUdhariList().filter(x => (x.person || '').toLowerCase() === u.person.toLowerCase()).length > 1) {
+    personRow.style.display = 'grid';
+  } else {
+    personRow.style.display = 'none';
+  }
+
+  openModal('udhariDetailModal');
+}
+
+function recordUdhariSettle() {
+  const u = appData.udhari.find(x => x.id === activeUdhariId);
+  if (!u) return;
+  const rem = udhariRemaining(u);
+  const amt = roundMoney(document.getElementById('udSettleAmt').value);
+  if (!(amt > 0) || amt > rem + 0.001) {
+    showToast(prefs.lang === 'hi' ? `अधिकतम ${fmtINR(rem)} डालें` : `Enter up to ${fmtINR(rem)}`);
+    return;
+  }
+  const affect = document.getElementById('udSettleAffect').checked;
+  const now = new Date();
+  const dateStr = getLocalDateStr(now);
+  const timeStr = getLocalTimeStr(now);
+
+  u.settledAmount = roundMoney((u.settledAmount || 0) + amt);
+  if (!Array.isArray(u.history)) u.history = [];
+  u.history.push({
+    id: 'uh_' + Date.now(),
+    date: dateStr,
+    time: timeStr,
+    type: 'settle',
+    amount: amt,
+    mode: udSettleMode,
+    affectBalance: affect
+  });
+
+  if (affect) {
+    const isGiven = u.direction === 'given';
+    const label = u.person
+      ? `${isGiven ? 'Udhari Wapas' : 'Udhari Chukaaya'}: ${u.person}`
+      : (isGiven ? 'Udhari Received' : 'Udhari Paid');
+    appData.transactions.push({
+      id: 'tx_uds_' + Date.now(),
+      profileId: appData.activeProfileId,
+      date: dateStr,
+      time: timeStr,
+      type: isGiven ? 'income' : 'expense',
+      mode: udSettleMode,
+      note: label,
+      amount: amt,
+      linkedUdhariId: u.id
+    });
+  }
+
+  haptic();
+  saveData(true);
+  renderAll();
+  openUdhariDetail(u.id);
+  showToast(udhariRemaining(u) === 0 ? (prefs.lang === 'hi' ? 'उधारी चुकता हो गई' : 'Udhari fully settled') : 'Settlement recorded');
+}
+
+function deleteCurrentUdhari() {
+  const idx = appData.udhari.findIndex(x => x.id === activeUdhariId);
+  if (idx === -1) return;
+  appData.udhari.splice(idx, 1);
+  saveData(true);
+  closeModal('udhariDetailModal');
+  renderAll();
+  showToast(prefs.lang === 'hi' ? 'उधारी हटाई गई' : 'Udhari deleted');
+}
+
+/* Profiles Management */
+function openProfileSheet() {
+  haptic();
+  const wrap = document.getElementById('profileListWrap');
+  wrap.innerHTML = appData.profiles.map(p => {
+    const isAct = p.id === appData.activeProfileId;
+    const count = appData.transactions.filter(tx => (tx.profileId || 'prof_default') === p.id).length;
+    return `
+      <div class="prof-item ${isAct ? 'active' : ''}" onclick="switchProfile('${p.id}')">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="profile-avatar">${escHtml(p.name.charAt(0).toUpperCase())}</span>
+          <div>
+            <div style="font-size:14.5px;font-weight:700;">${escHtml(p.name)}</div>
+            <div style="font-size:11.5px;color:var(--muted);">${count} entries</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          ${isAct ? '<span class="badge given">Active</span>' : ''}
+          ${appData.profiles.length > 1 ? `<button class="clear-btn" style="color:var(--red);" onclick="event.stopPropagation(); deleteProfile('${p.id}')">✕</button>` : ''}
+        </div>
+      </div>
+    `;
+  }).join('');
+  document.getElementById('newProfileName').value = '';
+  openModal('profileSheet');
+}
+
+function switchProfile(id) {
+  if (!appData.profiles.some(p => p.id === id)) return;
+  appData.activeProfileId = id;
+  selectedCalDate = null;
+  chartSelectedA = null;
+  chartSelectedB = null;
+  haptic();
+  saveData(true);
+  closeModal('profileSheet');
+  renderAll();
+  showToast(`Switched to ${activeProfile().name}`);
+}
+
+function createProfile() {
+  const nm = document.getElementById('newProfileName').value.trim();
+  if (!nm) return;
+  const id = 'prof_' + Date.now();
+  appData.profiles.push({ id, name: nm });
+  appData.activeProfileId = id;
+  haptic();
+  saveData(true);
+  closeModal('profileSheet');
+  renderAll();
+  showToast(`Profile "${nm}" created`);
+}
+
+function deleteProfile(id) {
+  if (appData.profiles.length <= 1) return;
+  appData.profiles = appData.profiles.filter(p => p.id !== id);
+  appData.transactions = appData.transactions.filter(tx => tx.profileId !== id);
+  appData.udhari = appData.udhari.filter(u => u.profileId !== id);
+  if (appData.activeProfileId === id) appData.activeProfileId = appData.profiles[0].id;
+  saveData(true);
+  renderAll();
+  openProfileSheet();
+  showToast('Profile deleted');
+}
+
+/* Expense / Income Actions */
 function setExpMode(m) {
   expMode = m;
   document.getElementById('expModeCash').classList.toggle('active', m === 'cash');
   document.getElementById('expModeUpi').classList.toggle('active', m === 'upi');
 }
-
 function setIncMode(m) {
   incMode = m;
   document.getElementById('incModeCash').classList.toggle('active', m === 'cash');
   document.getElementById('incModeUpi').classList.toggle('active', m === 'upi');
 }
-
 function setEditMode(m) {
   editMode = m;
   document.getElementById('editModeCash').classList.toggle('active', m === 'cash');
   document.getElementById('editModeUpi').classList.toggle('active', m === 'upi');
 }
-
 function clearExpInput() {
   document.getElementById('expAmount').value = '';
   document.getElementById('expNote').value = '';
 }
-
 function quickFillRecent(idx) {
   const items = document.getElementById('recentPills')._items || [];
   const tx = items[idx];
@@ -2492,18 +3482,17 @@ function quickFillRecent(idx) {
   document.getElementById('expAmount').value = tx.amount;
   document.getElementById('expNote').value = tx.note;
   setExpMode(tx.mode);
+  haptic();
 }
 
 function addExpense() {
   const amt = roundMoney(document.getElementById('expAmount').value);
-  if (!(amt > 0)) {
-    showToast(prefs.lang === 'hi' ? 'सही रकम डालें' : 'Enter a valid amount');
-    return;
-  }
+  if (!(amt > 0)) { showToast(prefs.lang === 'hi' ? 'सही रकम डालें' : 'Enter a valid amount'); return; }
   const note = document.getElementById('expNote').value.trim() || t('expenseDefault');
   const now = new Date();
   const tx = {
     id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+    profileId: appData.activeProfileId,
     date: getLocalDateStr(now),
     time: getLocalTimeStr(now),
     type: 'expense',
@@ -2511,8 +3500,9 @@ function addExpense() {
     note,
     amount: amt
   };
-  transactions.push(tx);
-  saveTransactions(true);
+  appData.transactions.push(tx);
+  haptic();
+  saveData(true);
   clearExpInput();
   renderAll();
   lastUndo = { action: 'add', tx };
@@ -2520,27 +3510,22 @@ function addExpense() {
 }
 
 function openAddMoneyModal() {
+  haptic();
   document.getElementById('incAmount').value = '';
   document.getElementById('incNote').value = '';
   setIncMode('cash');
-  document.getElementById('addMoneyModal').classList.add('open');
+  openModal('addMoneyModal');
   setTimeout(() => document.getElementById('incAmount').focus(), 80);
-}
-
-function closeAddMoneyModal() {
-  document.getElementById('addMoneyModal').classList.remove('open');
 }
 
 function saveAddedMoney() {
   const amt = roundMoney(document.getElementById('incAmount').value);
-  if (!(amt > 0)) {
-    showToast(prefs.lang === 'hi' ? 'सही रकम डालें' : 'Enter a valid amount');
-    return;
-  }
+  if (!(amt > 0)) { showToast(prefs.lang === 'hi' ? 'सही रकम डालें' : 'Enter a valid amount'); return; }
   const note = document.getElementById('incNote').value.trim() || t('incomeDefault');
   const now = new Date();
   const tx = {
     id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+    profileId: appData.activeProfileId,
     date: getLocalDateStr(now),
     time: getLocalTimeStr(now),
     type: 'income',
@@ -2548,42 +3533,29 @@ function saveAddedMoney() {
     note,
     amount: amt
   };
-  transactions.push(tx);
-  saveTransactions(true);
-  closeAddMoneyModal();
+  appData.transactions.push(tx);
+  haptic();
+  saveData(true);
+  closeModal('addMoneyModal');
   renderAll();
   lastUndo = { action: 'add', tx };
-  showToast(`+${fmtINR(amt)} ${prefs.lang === 'hi' ? 'बैलेंस में जुड़ा' : 'added to balance'}`, true);
-}
-
-function deleteTx(id) {
-  const idx = transactions.findIndex(x => x.id === id);
-  if (idx === -1) return;
-  const removed = transactions.splice(idx, 1)[0];
-  saveTransactions(true);
-  renderAll();
-  lastUndo = { action: 'delete', tx: removed, index: idx };
-  showToast(`${fmtINR(removed.amount)} ${prefs.lang === 'hi' ? 'हटाया गया' : 'deleted'}`, true);
+  showToast(`+${fmtINR(amt)} ${prefs.lang === 'hi' ? 'बैलेंस में जुड़ा' : 'added'}`, true);
 }
 
 function openEditModal(id) {
-  const tx = transactions.find(x => x.id === id);
+  const tx = appData.transactions.find(x => x.id === id);
   if (!tx) return;
   editingId = id;
+  haptic();
   document.getElementById('editAmount').value = tx.amount;
   document.getElementById('editNote').value = tx.note || '';
   document.getElementById('editDate').value = tx.date;
   setEditMode(tx.mode);
-  document.getElementById('editModal').classList.add('open');
-}
-
-function closeEditModal() {
-  editingId = null;
-  document.getElementById('editModal').classList.remove('open');
+  openModal('editModal');
 }
 
 function saveEditedEntry() {
-  const tx = transactions.find(x => x.id === editingId);
+  const tx = appData.transactions.find(x => x.id === editingId);
   if (!tx) return;
   const amt = roundMoney(document.getElementById('editAmount').value);
   if (!(amt > 0)) return;
@@ -2592,284 +3564,688 @@ function saveEditedEntry() {
   tx.mode = editMode;
   const dt = document.getElementById('editDate').value;
   if (dt) tx.date = dt;
-  saveTransactions(true);
-  closeEditModal();
+  haptic();
+  saveData(true);
+  closeModal('editModal');
   renderAll();
   showToast(prefs.lang === 'hi' ? 'एंट्री अपडेट हो गई' : 'Entry updated');
 }
 
 function deleteFromEdit() {
-  const id = editingId;
-  closeEditModal();
-  if (id) deleteTx(id);
+  const idx = appData.transactions.findIndex(x => x.id === editingId);
+  if (idx === -1) return;
+  const removed = appData.transactions.splice(idx, 1)[0];
+  closeModal('editModal');
+  saveData(true);
+  renderAll();
+  lastUndo = { action: 'delete', tx: removed, index: idx };
+  showToast(`${fmtINR(removed.amount)} deleted`, true);
 }
 
 function undoLastAction() {
   if (!lastUndo) return;
   if (lastUndo.action === 'add') {
-    transactions = transactions.filter(x => x.id !== lastUndo.tx.id);
+    appData.transactions = appData.transactions.filter(x => x.id !== lastUndo.tx.id);
   } else if (lastUndo.action === 'delete') {
-    transactions.splice(Math.min(lastUndo.index, transactions.length), 0, lastUndo.tx);
+    appData.transactions.splice(Math.min(lastUndo.index, appData.transactions.length), 0, lastUndo.tx);
   }
   lastUndo = null;
-  saveTransactions(true);
+  saveData(true);
   renderAll();
   hideToast();
 }
 
-/* Bill Interactions */
+/* Native WhatsApp Share & PDF Print Engine */
+function nativeShareText(text, preferWhatsApp = true) {
+  haptic();
+  try {
+    if (window.AndroidBridge && typeof window.AndroidBridge.shareText === 'function') {
+      window.AndroidBridge.shareText(text, !!preferWhatsApp);
+      return;
+    }
+  } catch (_) {}
+  if (navigator.share) {
+    navigator.share({ text }).catch(() => {});
+  } else if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => showToast('Copied text to clipboard'));
+  } else {
+    showToast('Share ready in Android APK');
+  }
+}
+
+function nativeSavePdf(html, jobName) {
+  haptic();
+  try {
+    if (window.AndroidBridge && typeof window.AndroidBridge.printHtmlToPdf === 'function') {
+      window.AndroidBridge.printHtmlToPdf(toBase64Utf8(html), jobName);
+      return;
+    }
+  } catch (_) {}
+  const w = window.open('', '_blank');
+  if (w) { w.document.write(html); w.document.close(); setTimeout(() => w.print(), 250); }
+  else showToast('PDF save works natively inside APK');
+}
+
+function pdfShell(title, subtitle, bodyHtml) {
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+    body{font-family:Roboto,-apple-system,sans-serif;color:#111827;margin:24px;font-size:13px;}
+    .hdr{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #10B981;padding-bottom:10px;margin-bottom:16px;}
+    .brand{font-size:20px;font-weight:800;color:#065F46;}
+    .sub{font-size:12px;color:#6B7280;margin-top:2px;}
+    .cards{display:flex;gap:10px;margin-bottom:16px;}
+    .c{flex:1;background:#F3F4F6;border-radius:10px;padding:10px 12px;}
+    .cl{font-size:10px;text-transform:uppercase;color:#6B7280;font-weight:700;}
+    .cv{font-size:16px;font-weight:800;margin-top:3px;}
+    .g{color:#059669;} .r{color:#DC2626;}
+    table{width:100%;border-collapse:collapse;margin-top:8px;}
+    th{background:#F3F4F6;text-align:left;padding:8px 9px;font-size:11px;text-transform:uppercase;color:#4B5563;border-bottom:1px solid #D1D5DB;}
+    td{padding:8px 9px;border-bottom:1px solid #E5E7EB;vertical-align:top;}
+    .rt{text-align:right;font-weight:700;white-space:nowrap;}
+    .foot{margin-top:20px;font-size:11px;color:#9CA3AF;text-align:center;}
+  </style></head><body>
+    <div class="hdr">
+      <div><div class="brand">JebCheck</div><div class="sub">${escHtml(title)}</div></div>
+      <div class="sub" style="text-align:right;">${escHtml(subtitle)}</div>
+    </div>
+    ${bodyHtml}
+    <div class="foot">Generated by JebCheck • ${getLocalDateStr()}</div>
+  </body></html>`;
+}
+
+/* Individual Entry Share/PDF */
+function shareSingleTxWhatsApp() {
+  const tx = appData.transactions.find(x => x.id === editingId);
+  if (!tx) return;
+  const kind = tx.type === 'income' ? 'Money Added' : 'Expense';
+  const msg = `*JebCheck Receipt (${activeProfile().name})*\n` +
+    `Type: ${kind}\n` +
+    `Amount: *${fmtINR(tx.amount)}*\n` +
+    `Note: ${tx.note || '-'}\n` +
+    `Mode: ${(tx.mode || 'cash').toUpperCase()}\n` +
+    `Date: ${tx.date}${tx.time ? ' • ' + tx.time : ''}`;
+  nativeShareText(msg, true);
+}
+
+function saveSingleTxPdf() {
+  const tx = appData.transactions.find(x => x.id === editingId);
+  if (!tx) return;
+  const kind = tx.type === 'income' ? 'Money Added' : 'Expense Slip';
+  const body = `
+    <div class="cards">
+      <div class="c"><div class="cl">Amount</div><div class="cv ${tx.type === 'income' ? 'g' : ''}">${fmtINR(tx.amount)}</div></div>
+      <div class="c"><div class="cl">Mode</div><div class="cv">${(tx.mode || 'cash').toUpperCase()}</div></div>
+    </div>
+    <table>
+      <tr><th>Field</th><th>Details</th></tr>
+      <tr><td>Profile</td><td>${escHtml(activeProfile().name)}</td></tr>
+      <tr><td>Type</td><td>${kind}</td></tr>
+      <tr><td>Note</td><td>${escHtml(tx.note || '-')}</td></tr>
+      <tr><td>Date & Time</td><td>${tx.date} ${tx.time || ''}</td></tr>
+    </table>`;
+  nativeSavePdf(pdfShell(kind, activeProfile().name, body), `JebCheck_Slip_${tx.date}`);
+}
+
+/* Daily / Monthly Hisab Export */
+function openExportHisabSheet() {
+  haptic();
+  exportScope = selectedCalDate || billFilter !== 'all' || billSearch.trim() ? 'filtered' : 'month';
+  setExportScope(exportScope);
+  openModal('exportHisabSheet');
+}
+
+function getExportHisabBundle() {
+  const months = MONTHS_EN;
+  const profName = activeProfile().name;
+  let list = [];
+  let title = '';
+  if (exportScope === 'today') {
+    const td = getLocalDateStr();
+    list = activeTransactions().filter(tx => tx.date === td);
+    title = `Today (${td})`;
+  } else if (exportScope === 'filtered') {
+    list = getFilteredBillTxs();
+    title = selectedCalDate ? `Date ${selectedCalDate}` : `${months[billMonth]} ${billYear} (Filtered)`;
+  } else {
+    const prefix = monthKey(billYear, billMonth);
+    list = activeTransactions().filter(tx => tx.date.startsWith(prefix));
+    title = `${months[billMonth]} ${billYear}`;
+  }
+  const spent = roundMoney(list.filter(x => x.type === 'expense').reduce((a, b) => a + b.amount, 0));
+  const added = roundMoney(list.filter(x => x.type === 'income').reduce((a, b) => a + b.amount, 0));
+  const cashSp = roundMoney(list.filter(x => x.type === 'expense' && x.mode === 'cash').reduce((a, b) => a + b.amount, 0));
+  const upiSp = roundMoney(list.filter(x => x.type === 'expense' && x.mode === 'upi').reduce((a, b) => a + b.amount, 0));
+  return { list, title, profName, spent, added, cashSp, upiSp };
+}
+
+function setExportScope(sc) {
+  exportScope = sc;
+  document.getElementById('expScopeMonth').classList.toggle('active', sc === 'month');
+  document.getElementById('expScopeToday').classList.toggle('active', sc === 'today');
+  document.getElementById('expScopeFiltered').classList.toggle('active', sc === 'filtered');
+  const b = getExportHisabBundle();
+  document.getElementById('exportPreviewLine').textContent =
+    `${b.title} • ${b.list.length} entries • Spent ${fmtINR(b.spent)} • Added ${fmtINR(b.added)}`;
+}
+
+function exportHisabWhatsApp() {
+  const b = getExportHisabBundle();
+  let lines = [
+    `*JebCheck Hisab — ${b.title}*`,
+    `Profile: ${b.profName}`,
+    `Spent: *${fmtINR(b.spent)}* (Cash ${fmtINR(b.cashSp)} | UPI ${fmtINR(b.upiSp)})`,
+    `Added: *${fmtINR(b.added)}*`,
+    `------------------`
+  ];
+  const sorted = b.list.slice().sort((a, c) => a.date.localeCompare(c.date));
+  if (!sorted.length) lines.push('No entries.');
+  sorted.forEach(tx => {
+    const sign = tx.type === 'income' ? '+' : '-';
+    lines.push(`${tx.date.slice(5)} | ${tx.note || '-'} | ${sign}${fmtINR(tx.amount)} (${(tx.mode || 'cash').toUpperCase()})`);
+  });
+  closeModal('exportHisabSheet');
+  nativeShareText(lines.join('\n'), true);
+}
+
+function exportHisabPdf() {
+  const b = getExportHisabBundle();
+  const sorted = b.list.slice().sort((a, c) => a.date.localeCompare(c.date));
+  const rows = sorted.map(tx => `
+    <tr>
+      <td>${tx.date}</td>
+      <td>${escHtml(tx.note || '-')}</td>
+      <td>${(tx.mode || 'cash').toUpperCase()}</td>
+      <td class="rt ${tx.type === 'income' ? 'g' : ''}">${tx.type === 'income' ? '+' : '-'}${fmtINR(tx.amount)}</td>
+    </tr>`).join('') || '<tr><td colspan="4" style="text-align:center;color:#6B7280;">No entries</td></tr>';
+
+  const body = `
+    <div class="cards">
+      <div class="c"><div class="cl">Added</div><div class="cv g">${fmtINR(b.added)}</div></div>
+      <div class="c"><div class="cl">Spent</div><div class="cv">${fmtINR(b.spent)}</div></div>
+      <div class="c"><div class="cl">Cash / UPI Spent</div><div class="cv" style="font-size:13px;">${fmtINR(b.cashSp)} / ${fmtINR(b.upiSp)}</div></div>
+    </div>
+    <table>
+      <thead><tr><th>Date</th><th>Note</th><th>Mode</th><th class="rt">Amount</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+  closeModal('exportHisabSheet');
+  nativeSavePdf(pdfShell(`Hisab • ${b.title}`, b.profName, body), `JebCheck_Hisab_${b.title}`);
+}
+
+/* Udhari Share & PDF */
+function shareSingleUdhariWhatsApp() {
+  const u = appData.udhari.find(x => x.id === activeUdhariId);
+  if (!u) return;
+  const rem = udhariRemaining(u);
+  const dirTxt = u.direction === 'given' ? 'Lena Hai (Diya)' : 'Dena Hai (Liya)';
+  let lines = [
+    `*JebCheck Udhari Slip*`,
+    u.person ? `Name: *${u.person}*` : '',
+    `Type: ${dirTxt}`,
+    `Total: ${fmtINR(u.amount)} | Settled: ${fmtINR(u.settledAmount || 0)}`,
+    `Remaining: *${fmtINR(rem)}*`,
+    u.note ? `Note: ${u.note}` : '',
+    `Date: ${u.date}`
+  ].filter(Boolean);
+  nativeShareText(lines.join('\n'), true);
+}
+
+function saveSingleUdhariPdf() {
+  const u = appData.udhari.find(x => x.id === activeUdhariId);
+  if (!u) return;
+  const rem = udhariRemaining(u);
+  const dirTxt = u.direction === 'given' ? 'Lena Hai (Diya)' : 'Dena Hai (Liya)';
+  const hRows = (u.history || []).map(h => `
+    <tr>
+      <td>${h.date} ${h.time || ''}</td>
+      <td>${h.type === 'create' ? dirTxt : 'Settlement'}</td>
+      <td>${(h.mode || 'cash').toUpperCase()}</td>
+      <td class="rt">${fmtINR(h.amount)}</td>
+    </tr>`).join('');
+  const body = `
+    <div class="cards">
+      <div class="c"><div class="cl">Total</div><div class="cv">${fmtINR(u.amount)}</div></div>
+      <div class="c"><div class="cl">Settled</div><div class="cv g">${fmtINR(u.settledAmount || 0)}</div></div>
+      <div class="c"><div class="cl">Remaining</div><div class="cv ${u.direction === 'given' ? 'g' : 'r'}">${fmtINR(rem)}</div></div>
+    </div>
+    <p><strong>${escHtml(u.person || t('unnamed'))}</strong> • ${dirTxt}${u.note ? ' • ' + escHtml(u.note) : ''}</p>
+    <table>
+      <thead><tr><th>Date</th><th>Action</th><th>Mode</th><th class="rt">Amount</th></tr></thead>
+      <tbody>${hRows}</tbody>
+    </table>`;
+  nativeSavePdf(pdfShell('Udhari Slip', activeProfile().name, body), `JebCheck_Udhari_${u.person || u.date}`);
+}
+
+function sharePersonUdhariWhatsApp() {
+  const u = appData.udhari.find(x => x.id === activeUdhariId);
+  if (!u || !u.person) return;
+  const list = activeUdhariList().filter(x => (x.person || '').toLowerCase() === u.person.toLowerCase());
+  let rec = 0, pay = 0;
+  let lines = [`*JebCheck Udhari — ${u.person}*`];
+  list.forEach(x => {
+    const rem = udhariRemaining(x);
+    if (x.direction === 'given') rec += rem; else pay += rem;
+    lines.push(`${x.date} | ${x.direction === 'given' ? 'Diya' : 'Liya'} ${fmtINR(x.amount)} | Baki: ${fmtINR(rem)}${x.note ? ' (' + x.note + ')' : ''}`);
+  });
+  lines.push(`------------------`);
+  if (rec > 0) lines.push(`Total Lena Hai: *${fmtINR(rec)}*`);
+  if (pay > 0) lines.push(`Total Dena Hai: *${fmtINR(pay)}*`);
+  nativeShareText(lines.join('\n'), true);
+}
+
+function savePersonUdhariPdf() {
+  const u = appData.udhari.find(x => x.id === activeUdhariId);
+  if (!u || !u.person) return;
+  const list = activeUdhariList().filter(x => (x.person || '').toLowerCase() === u.person.toLowerCase());
+  let rec = 0, pay = 0;
+  const rows = list.map(x => {
+    const rem = udhariRemaining(x);
+    if (x.direction === 'given') rec += rem; else pay += rem;
+    return `<tr><td>${x.date}</td><td>${x.direction === 'given' ? 'Diya' : 'Liya'}</td><td>${escHtml(x.note || '-')}</td><td class="rt">${fmtINR(x.amount)}</td><td class="rt">${fmtINR(rem)}</td></tr>`;
+  }).join('');
+  const body = `
+    <div class="cards">
+      <div class="c"><div class="cl">Lena Hai (Diya)</div><div class="cv g">${fmtINR(rec)}</div></div>
+      <div class="c"><div class="cl">Dena Hai (Liya)</div><div class="cv r">${fmtINR(pay)}</div></div>
+    </div>
+    <table>
+      <thead><tr><th>Date</th><th>Type</th><th>Note</th><th class="rt">Total</th><th class="rt">Remaining</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+  nativeSavePdf(pdfShell(`Udhari Statement • ${u.person}`, activeProfile().name, body), `JebCheck_Udhari_${u.person}`);
+}
+
+function openExportUdhariSheet() {
+  haptic();
+  const list = activeUdhariList();
+  const openCount = list.filter(u => udhariRemaining(u) > 0).length;
+  document.getElementById('exportUdhariPreview').textContent = `${activeProfile().name} • ${list.length} total (${openCount} pending)`;
+  openModal('exportUdhariSheet');
+}
+
+function exportAllUdhariWhatsApp() {
+  const list = activeUdhariList();
+  let rec = 0, pay = 0;
+  let lines = [`*JebCheck Udhari Summary (${activeProfile().name})*`];
+  list.forEach(u => {
+    const rem = udhariRemaining(u);
+    if (rem === 0) return;
+    if (u.direction === 'given') rec += rem; else pay += rem;
+    lines.push(`${u.person || u.note || t('unnamed')} | ${u.direction === 'given' ? 'Lena' : 'Dena'} *${fmtINR(rem)}* (${u.date})`);
+  });
+  lines.push(`------------------`);
+  lines.push(`Total Lena Hai: *${fmtINR(rec)}*`);
+  lines.push(`Total Dena Hai: *${fmtINR(pay)}*`);
+  closeModal('exportUdhariSheet');
+  nativeShareText(lines.join('\n'), true);
+}
+
+function exportAllUdhariPdf() {
+  const list = activeUdhariList();
+  let rec = 0, pay = 0;
+  const rows = list.map(u => {
+    const rem = udhariRemaining(u);
+    if (u.direction === 'given') rec += rem; else pay += rem;
+    return `<tr><td>${u.date}</td><td>${escHtml(u.person || t('unnamed'))}</td><td>${u.direction === 'given' ? 'Lena Hai' : 'Dena Hai'}</td><td>${escHtml(u.note || '-')}</td><td class="rt">${fmtINR(rem)}</td></tr>`;
+  }).join('') || '<tr><td colspan="5" style="text-align:center;color:#6B7280;">No udhari entries</td></tr>';
+  const body = `
+    <div class="cards">
+      <div class="c"><div class="cl">Total Lena Hai</div><div class="cv g">${fmtINR(rec)}</div></div>
+      <div class="c"><div class="cl">Total Dena Hai</div><div class="cv r">${fmtINR(pay)}</div></div>
+    </div>
+    <table>
+      <thead><tr><th>Date</th><th>Name</th><th>Type</th><th>Note</th><th class="rt">Remaining</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+  closeModal('exportUdhariSheet');
+  nativeSavePdf(pdfShell('Udhari Summary', activeProfile().name, body), `JebCheck_Udhari_${getLocalDateStr()}`);
+}
+
+/* Safe Folder Vault Actions */
+function openVaultSheet() {
+  haptic();
+  refreshVaultStatus();
+  renderVaultSnapshots();
+  openModal('vaultSheet');
+}
+
+function renderVaultSnapshots() {
+  const wrap = document.getElementById('vaultSnapshotsWrap');
+  const listEl = document.getElementById('vaultSnapshotsList');
+  if (!vaultStatus.connected) { wrap.style.display = 'none'; return; }
+  try {
+    if (window.AndroidBridge && typeof window.AndroidBridge.listVaultBackups === 'function') {
+      const files = JSON.parse(window.AndroidBridge.listVaultBackups() || '[]');
+      if (!files.length) { wrap.style.display = 'none'; return; }
+      wrap.style.display = 'block';
+      listEl.innerHTML = files.map(f => {
+        const isLatest = f.name === 'jebcheck_backup.json';
+        const label = isLatest ? 'Latest Auto-Backup' : `Snapshot • ${f.name.replace('jebcheck_', '').replace('.json', '')}`;
+        return `
+          <div class="snap-item" onclick="restoreVaultSnapshot('${escHtml(f.name)}')">
+            <div>
+              <div style="font-size:13.5px;font-weight:700;">${label}</div>
+              <div style="font-size:11px;color:var(--muted);">${escHtml(f.name)}</div>
+            </div>
+            <span class="badge given">Restore</span>
+          </div>
+        `;
+      }).join('');
+    }
+  } catch (_) {
+    wrap.style.display = 'none';
+  }
+}
+
+function pickSafeFolder() {
+  haptic();
+  try {
+    if (window.AndroidBridge && typeof window.AndroidBridge.pickBackupFolder === 'function') {
+      window.AndroidBridge.pickBackupFolder();
+      return;
+    }
+  } catch (_) {}
+  showToast('Safe folder works inside Android APK');
+}
+
+function backupNowToVault() {
+  haptic();
+  if (!vaultStatus.connected) {
+    downloadFile(`JebCheck_Backup_${getLocalDateStr()}.json`, buildExportPayload(), 'application/json');
+    showToast('Backup file downloaded');
+    return;
+  }
+  saveData(true);
+  showToast(prefs.lang === 'hi' ? 'बैकअप सेव हो गया' : 'Saved to Safe Folder');
+}
+
+function restoreVaultSnapshot(fileName) {
+  haptic();
+  try {
+    if (window.AndroidBridge && typeof window.AndroidBridge.restoreVaultFile === 'function') {
+      window.AndroidBridge.restoreVaultFile(fileName);
+      return;
+    }
+  } catch (_) {}
+}
+
+function disconnectSafeFolder() {
+  try {
+    if (window.AndroidBridge && typeof window.AndroidBridge.disconnectBackupFolder === 'function') {
+      window.AndroidBridge.disconnectBackupFolder();
+    }
+  } catch (_) {}
+  refreshVaultStatus();
+  renderVaultSnapshots();
+  showToast('Folder unlinked');
+}
+
+function shareBackupFileNow() {
+  haptic();
+  const payload = buildExportPayload();
+  const fname = `JebCheck_Backup_${getLocalDateStr()}.json`;
+  try {
+    if (window.AndroidBridge && typeof window.AndroidBridge.shareBackupFile === 'function') {
+      window.AndroidBridge.shareBackupFile(payload, fname);
+      return;
+    }
+  } catch (_) {}
+  downloadFile(fname, payload, 'application/json');
+  showToast('Backup downloaded');
+}
+
+function importJsonFile(ev) {
+  const file = ev.target.files && ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const norm = normalizeImportedData(JSON.parse(reader.result));
+      if (!norm) throw new Error('Bad format');
+      appData = norm;
+      saveData(true);
+      renderAll();
+      closeModal('vaultSheet');
+      showToast('Backup imported successfully');
+    } catch (_) {
+      showToast('Invalid JSON backup file');
+    }
+    ev.target.value = '';
+  };
+  reader.readAsText(file);
+}
+
+function downloadFile(filename, content, mime) {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function exportCsv() {
+  haptic();
+  const header = 'ID,Date,Time,Type,Mode,Note,Amount\n';
+  const rows = activeTransactions().map(tx =>
+    [tx.id, tx.date, tx.time, tx.type, tx.mode, `"${String(tx.note || '').replace(/"/g, '""')}"`, tx.amount].join(',')
+  ).join('\n');
+  downloadFile(`JebCheck_${activeProfile().name}_${getLocalDateStr()}.csv`, header + rows, 'text/csv;charset=utf-8');
+  showToast('CSV exported');
+}
+
+/* Bill Controls */
 function changeBillMonth(delta) {
   const dt = new Date(billYear, billMonth + delta, 1);
-  billYear = dt.getFullYear();
-  billMonth = dt.getMonth();
-  selectedCalDate = null;
-  chartSelectedA = null;
-  chartSelectedB = null;
+  billYear = dt.getFullYear(); billMonth = dt.getMonth();
+  selectedCalDate = null; chartSelectedA = null; chartSelectedB = null;
   renderBill();
 }
-
-function setBillView(v) {
-  billView = v;
-  renderBill();
-}
-
-function toggleCalendarDate(ds) {
-  selectedCalDate = selectedCalDate === ds ? null : ds;
-  renderBill();
-}
-
-function clearSelectedDate() {
-  selectedCalDate = null;
-  renderBill();
-}
-
-function setChartMode(m) {
-  chartMode = m;
-  chartSelectedA = null;
-  chartSelectedB = null;
-  renderChart();
-}
-
-function toggleCompareMode() {
-  compareMode = !compareMode;
-  if (!compareMode) chartSelectedB = null;
-  renderChart();
-}
-
+function setBillView(v) { billView = v; renderBill(); }
+function toggleCalendarDate(ds) { selectedCalDate = selectedCalDate === ds ? null : ds; haptic(); renderBill(); }
+function clearSelectedDate() { selectedCalDate = null; renderBill(); }
+function setChartMode(m) { chartMode = m; chartSelectedA = null; chartSelectedB = null; renderChart(); }
+function toggleCompareMode() { compareMode = !compareMode; if (!compareMode) chartSelectedB = null; renderChart(); }
 function selectChartBar(key) {
-  if (!compareMode) {
-    chartSelectedA = key;
-  } else {
+  if (!compareMode) chartSelectedA = key;
+  else {
     if (key === chartSelectedA) return;
     if (!chartSelectedA) chartSelectedA = key;
     else if (!chartSelectedB) chartSelectedB = key;
-    else {
-      chartSelectedA = chartSelectedB;
-      chartSelectedB = key;
-    }
+    else { chartSelectedA = chartSelectedB; chartSelectedB = key; }
   }
+  haptic();
   renderChart();
 }
-
-function setBillFilter(f) {
-  billFilter = f;
-  renderBillList();
-}
-
-function onBillSearchInput() {
-  billSearch = document.getElementById('billSearchInput').value;
-  renderBillList();
-}
-
-function clearBillSearch() {
-  billSearch = '';
-  document.getElementById('billSearchInput').value = '';
-  renderBillList();
-}
-
+function setBillFilter(f) { billFilter = f; renderBillList(); }
+function onBillSearchInput() { billSearch = document.getElementById('billSearchInput').value; renderBillList(); }
+function clearBillSearch() { billSearch = ''; document.getElementById('billSearchInput').value = ''; renderBillList(); }
 function resetBillFilters() {
-  billFilter = 'all';
-  billSearch = '';
-  selectedCalDate = null;
+  billFilter = 'all'; billSearch = ''; selectedCalDate = null;
   document.getElementById('billSearchInput').value = '';
   renderBill();
 }
 
-/* Preferences & Settings */
-function toggleLang() {
-  prefs.lang = prefs.lang === 'en' ? 'hi' : 'en';
-  savePrefs();
-  renderAll();
-}
-
-function toggleTheme() {
-  prefs.theme = prefs.theme === 'dark' ? 'light' : 'dark';
-  savePrefs();
-  applyPreferences();
-}
-
-function setNumberSize(sz) {
-  prefs.numSize = sz;
-  savePrefs();
-  applyPreferences();
-}
-
-function toggleCarryForward() {
-  prefs.carryForward = document.getElementById('carryForwardToggle').checked;
-  savePrefs();
-  renderAll();
-}
+/* Settings & Hidden Developer Options */
+function toggleLang() { haptic(); prefs.lang = prefs.lang === 'en' ? 'hi' : 'en'; savePrefs(); renderAll(); }
+function toggleTheme() { haptic(); prefs.theme = prefs.theme === 'dark' ? 'light' : 'dark'; savePrefs(); applyPreferences(); }
+function setNumberSize(sz) { haptic(); prefs.numSize = sz; savePrefs(); applyPreferences(); }
+function setSplashSpeed(sp) { haptic(); prefs.splashSpeed = sp; savePrefs(); applyPreferences(); }
+function toggleCarryForward() { prefs.carryForward = document.getElementById('carryForwardToggle').checked; savePrefs(); renderAll(); }
 
 function saveNotificationSettings() {
   prefs.nightEnabled = document.getElementById('nightNudgeToggle').checked;
   prefs.nightTime = document.getElementById('nightNudgeTime').value || '21:30';
-  prefs.smartSkip = document.getElementById('smartSkipToggle').checked;
   prefs.lowBalEnabled = document.getElementById('lowBalToggle').checked;
   prefs.lowBalLimit = Math.max(0, Number(document.getElementById('lowBalLimitInput').value) || 0);
-  prefs.newMonthEnabled = document.getElementById('newMonthToggle').checked;
   savePrefs();
+  applyPreferences();
   renderHome();
   try {
     if (window.AndroidBridge && typeof window.AndroidBridge.updateNotifications === 'function') {
       window.AndroidBridge.updateNotifications(JSON.stringify({
         nightEnabled: prefs.nightEnabled,
-        nightTime: prefs.nightTime,
-        smartSkip: prefs.smartSkip,
-        lowBalEnabled: prefs.lowBalEnabled,
-        lowBalLimit: prefs.lowBalLimit,
-        newMonthEnabled: prefs.newMonthEnabled
+        nightTime: prefs.nightTime
       }));
     }
   } catch (_) {}
-  showToast(prefs.lang === 'hi' ? 'रिमाइंडर सेव हो गए' : 'Reminder settings saved');
 }
 
-/* Google Sheets Sync */
-function updateSyncStatusUI() {
-  const pill = document.getElementById('syncStatusPill');
-  if (!prefs.syncUrl) {
-    pill.textContent = prefs.lang === 'hi' ? 'सेट नहीं' : 'Not set';
-    pill.className = 'status-pill';
-  } else if (prefs.pendingSync > 0) {
-    pill.textContent = `Pending (${prefs.pendingSync})`;
-    pill.className = 'status-pill warn';
-  } else if (prefs.lastSyncedAt) {
-    pill.textContent = `Synced ${prefs.lastSyncedAt}`;
-    pill.className = 'status-pill ok';
-  } else {
-    pill.textContent = 'Ready';
-    pill.className = 'status-pill ok';
-  }
-}
-
-async function saveAndSyncNow() {
-  prefs.syncUrl = document.getElementById('syncUrlInput').value.trim();
-  savePrefs();
-  if (!prefs.syncUrl) {
-    updateSyncStatusUI();
-    showToast('Sync URL cleared');
-    return;
-  }
-  await syncToGoogleSheet(false);
-}
-
-async function syncToGoogleSheet(silent) {
-  if (!prefs.syncUrl || !navigator.onLine) {
-    if (!silent) showToast('Offline — will sync when online');
-    updateSyncStatusUI();
-    return;
-  }
-  try {
-    const res = await fetch(prefs.syncUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ action: 'sync', version: APP_VERSION, transactions })
-    });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    prefs.pendingSync = 0;
-    prefs.lastSyncedAt = getLocalTimeStr();
-    savePrefs();
-    updateSyncStatusUI();
-    if (!silent) showToast('Synced to Google Sheet');
-  } catch (_) {
-    updateSyncStatusUI();
-    if (!silent) showToast('Sync failed — check Apps Script URL');
-  }
-}
-
-async function restoreFromSheet() {
-  const url = document.getElementById('syncUrlInput').value.trim() || prefs.syncUrl;
-  if (!url) {
-    showToast('Enter Apps Script URL first');
-    return;
-  }
-  const btn = document.getElementById('restoreSheetBtn');
-  if (restoreConfirmStep === 0) {
-    restoreConfirmStep = 1;
-    btn.textContent = 'Tap again to Confirm';
-    setTimeout(() => {
-      restoreConfirmStep = 0;
-      btn.textContent = t('restoreSheet');
-    }, 3500);
-    return;
-  }
-  restoreConfirmStep = 0;
-  btn.textContent = t('restoreSheet');
-  try {
-    const res = await fetch(url + (url.includes('?') ? '&' : '?') + 'action=restore&t=' + Date.now());
-    const data = await res.json();
-    const arr = Array.isArray(data) ? data : data.transactions;
-    if (!Array.isArray(arr)) throw new Error('Invalid format');
-    transactions = arr;
-    prefs.syncUrl = url;
-    prefs.pendingSync = 0;
-    prefs.lastSyncedAt = getLocalTimeStr();
-    savePrefs();
-    saveTransactions(false);
-    renderAll();
-    showToast(`Restored ${arr.length} entries`);
-  } catch (_) {
-    showToast('Restore failed — check Sheet script');
-  }
-}
-
-/* Quick Setup Code */
-function openSetupCodeModal() {
-  const payload = { syncUrl: prefs.syncUrl || '', updateUrl: prefs.updateUrl || DEFAULT_UPDATE_URL };
-  document.getElementById('setupCodeBox').value = 'JBC1:' + btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
-  document.getElementById('setupCodeModal').classList.add('open');
-}
-function closeSetupCodeModal() {
-  document.getElementById('setupCodeModal').classList.remove('open');
-}
-function copySetupCode() {
-  const box = document.getElementById('setupCodeBox');
-  box.select();
-  try {
-    if (navigator.clipboard) navigator.clipboard.writeText(box.value);
-    else document.execCommand('copy');
-    showToast('Setup code copied');
-  } catch (_) {
-    showToast('Select & copy manually');
-  }
-}
-function importSetupCode() {
-  const raw = document.getElementById('setupCodeBox').value.trim();
-  try {
-    const clean = raw.startsWith('JBC1:') ? raw.slice(5) : raw;
-    const obj = JSON.parse(decodeURIComponent(escape(atob(clean))));
-    if (typeof obj.syncUrl === 'string') prefs.syncUrl = obj.syncUrl;
-    if (typeof obj.updateUrl === 'string' && obj.updateUrl) prefs.updateUrl = obj.updateUrl;
+function onVersionRowTap() {
+  haptic();
+  if (prefs.devMode) { openDevSheet(); return; }
+  versionTapCount++;
+  if (versionTapTimer) clearTimeout(versionTapTimer);
+  versionTapTimer = setTimeout(() => { versionTapCount = 0; }, 2200);
+  const left = 7 - versionTapCount;
+  if (left <= 0) {
+    versionTapCount = 0;
+    prefs.devMode = true;
     savePrefs();
     applyPreferences();
-    closeSetupCodeModal();
-    showToast('Setup code imported');
-  } catch (_) {
-    showToast('Invalid setup code');
+    showToast('Developer Options unlocked');
+    openDevSheet();
+  } else if (left <= 4) {
+    showToast(`${left} tap${left > 1 ? 's' : ''} away from Developer Options`);
   }
 }
 
-/* Mandatory Force-Update Engine */
+function openDevSheet() {
+  document.getElementById('devEnabledToggle').checked = !!prefs.devMode;
+  document.getElementById('devUpdateUrlInput').value = prefs.updateUrl || DEFAULT_UPDATE_URL;
+  openModal('devSheet');
+}
+
+function toggleDevMode() {
+  prefs.devMode = document.getElementById('devEnabledToggle').checked;
+  savePrefs();
+  applyPreferences();
+  if (!prefs.devMode) {
+    closeModal('devSheet');
+    showToast('Developer Options hidden');
+  }
+}
+
+function devCheckUpdateNow() {
+  const u = document.getElementById('devUpdateUrlInput').value.trim();
+  if (u) { prefs.updateUrl = u; savePrefs(); }
+  checkForAppUpdate(false);
+}
+
+function loadSampleDataDev() {
+  const pid = appData.activeProfileId;
+  const now = new Date();
+  const y = now.getFullYear(), m = now.getMonth(), todayStr = getLocalDateStr(now);
+  const sampleTx = [
+    { id: 'tx_s1', profileId: pid, date: `${y}-${pad2(m+1)}-01`, time: '09:00 AM', type: 'income', mode: 'upi', note: 'Monthly Budget', amount: 3000 },
+    { id: 'tx_s2', profileId: pid, date: todayStr, time: '09:15 AM', type: 'expense', mode: 'cash', note: 'Bus ticket', amount: 30 },
+    { id: 'tx_s3', profileId: pid, date: todayStr, time: '01:20 PM', type: 'expense', mode: 'upi', note: 'Lunch', amount: 120 }
+  ];
+  appData.transactions = appData.transactions.filter(x => x.profileId !== pid).concat(sampleTx);
+  appData.udhari = appData.udhari.filter(x => x.profileId !== pid).concat([{
+    id: 'ud_s1', profileId: pid, date: todayStr, time: '04:00 PM', direction: 'given',
+    person: 'Rahul', note: 'Snacks', amount: 150, settledAmount: 0, mode: 'upi', affectBalance: false,
+    history: [{ id: 'uh_s1', date: todayStr, time: '04:00 PM', type: 'create', amount: 150, mode: 'upi' }]
+  }]);
+  saveData(true);
+  closeModal('devSheet');
+  renderAll();
+  showToast('Sample data loaded');
+}
+
+function clearAllDataDev() {
+  const btn = document.getElementById('clearAllBtn');
+  if (clearConfirmStep === 0) {
+    clearConfirmStep = 1;
+    btn.textContent = 'Tap again to confirm';
+    setTimeout(() => { clearConfirmStep = 0; btn.textContent = 'Clear Active Profile Data'; }, 3500);
+    return;
+  }
+  clearConfirmStep = 0;
+  btn.textContent = 'Clear Active Profile Data';
+  const pid = appData.activeProfileId;
+  appData.transactions = appData.transactions.filter(x => x.profileId !== pid);
+  appData.udhari = appData.udhari.filter(x => x.profileId !== pid);
+  saveData(true);
+  closeModal('devSheet');
+  renderAll();
+  showToast('Profile data cleared');
+}
+
+/* First-Start Onboarding Guide */
+const OB_SLIDES = {
+  en: [
+    {
+      title: '2-Second Kharch & Profiles',
+      text: 'Log Cash and UPI in seconds. Create separate wallets like Personal, Ghar, or College from the top bar.',
+      svg: '<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="5" width="20" height="14" rx="3"></rect><line x1="2" y1="10" x2="22" y2="10"></line></svg>'
+    },
+    {
+      title: 'Smart Udhari Ledger',
+      text: 'Track Diya (Lena Hai) and Liya (Dena Hai). Name is optional, and toggle whether udhari affects your main balance.',
+      svg: '<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 11h-6M19 8v6"></path></svg>'
+    },
+    {
+      title: 'Offline Safe Vault & PDF',
+      text: 'Set one folder on your phone for automatic 7-day backups, and export clean PDFs or WhatsApp slips anytime.',
+      svg: '<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10"></polyline></svg>'
+    }
+  ],
+  hi: [
+    {
+      title: 'तेज़ खर्च और मल्टी प्रोफाइल',
+      text: '2 सेकंड में कैश और UPI लिखें। ऊपर से Personal, घर या कॉलेज के लिए अलग प्रोफाइल बनाएं।',
+      svg: '<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="5" width="20" height="14" rx="3"></rect><line x1="2" y1="10" x2="22" y2="10"></line></svg>'
+    },
+    {
+      title: 'आसान उधारी हिसाब',
+      text: 'दिया (लेना है) और लिया (देना है) ट्रैक करें। नाम लिखना वैकल्पिक है, और बैलेंस टॉगल भी मिलता है।',
+      svg: '<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 11h-6M19 8v6"></path></svg>'
+    },
+    {
+      title: 'सेफ फोल्डर बैकअप और PDF',
+      text: 'फोन में एक फोल्डर चुनें — आखिरी 7 दिन का ऑटो-बैकअप सुरक्षित रहेगा। कभी भी PDF या WhatsApp भेजें।',
+      svg: '<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10"></polyline></svg>'
+    }
+  ]
+};
+
+function renderOnboarding() {
+  const slides = OB_SLIDES[prefs.lang] || OB_SLIDES.en;
+  const s = slides[obStep];
+  document.getElementById('obArt').innerHTML = s.svg;
+  document.getElementById('obTitle').textContent = s.title;
+  document.getElementById('obText').textContent = s.text;
+  for (let i = 0; i < 3; i++) document.getElementById('obDot' + i).classList.toggle('active', i === obStep);
+  document.getElementById('obVaultBtn').style.display = (obStep === 2 && !vaultStatus.connected) ? 'inline-flex' : 'none';
+  document.getElementById('obNextBtn').textContent = obStep === 2
+    ? (prefs.lang === 'hi' ? 'शुरू करें' : 'Get Started')
+    : (prefs.lang === 'hi' ? 'आगे बढ़ें' : 'Next');
+}
+
+function showOnboarding() {
+  obStep = 0;
+  renderOnboarding();
+  document.getElementById('onboardingOverlay').classList.add('open');
+}
+function openOnboardingReplay() {
+  closeModal('devSheet');
+  showOnboarding();
+}
+function nextOnboardingStep() {
+  haptic();
+  if (obStep < 2) { obStep++; renderOnboarding(); }
+  else finishOnboarding();
+}
+function pickVaultFromOnboarding() {
+  pickSafeFolder();
+}
+function finishOnboarding() {
+  prefs.onboarded = true;
+  savePrefs();
+  document.getElementById('onboardingOverlay').classList.remove('open');
+}
+
+/* Force-Update Engine (Hidden URL) */
 function isNewerVersion(remote, local) {
   const r = String(remote || '').replace(/^v/i, '').split('.').map(n => parseInt(n, 10) || 0);
   const l = String(local || '').replace(/^v/i, '').split('.').map(n => parseInt(n, 10) || 0);
@@ -2892,18 +4268,14 @@ function checkLockedUpdateOnBoot() {
     } else {
       SafeStorage.remove(KEY_REQ_UPD);
     }
-  } catch (_) {
-    SafeStorage.remove(KEY_REQ_UPD);
-  }
+  } catch (_) { SafeStorage.remove(KEY_REQ_UPD); }
   return false;
 }
 
 async function checkForAppUpdate(silent = true) {
-  const url = (document.getElementById('updateUrlInput')?.value.trim()) || prefs.updateUrl || DEFAULT_UPDATE_URL;
-  prefs.updateUrl = url;
-  savePrefs();
+  const url = prefs.updateUrl || DEFAULT_UPDATE_URL;
   if (!url || !navigator.onLine) {
-    if (!silent) showToast('Connect to internet to check updates');
+    if (!silent) showToast('Connect to internet first');
     return;
   }
   try {
@@ -2915,7 +4287,7 @@ async function checkForAppUpdate(silent = true) {
       const payload = {
         version: String(data.version),
         apkUrl: String(data.apkUrl || ''),
-        notes: Array.isArray(data.notes) ? data.notes : ['Bug fixes & performance improvements']
+        notes: Array.isArray(data.notes) ? data.notes : ['Bug fixes & improvements']
       };
       SafeStorage.set(KEY_REQ_UPD, JSON.stringify(payload));
       showForceUpdateGate(payload, false);
@@ -2924,45 +4296,33 @@ async function checkForAppUpdate(silent = true) {
       if (!silent) showToast(`JebCheck v${APP_VERSION} is up to date`);
     }
   } catch (_) {
-    if (!silent) showToast('Could not fetch update info');
+    if (!silent) showToast('Could not check updates');
   }
-}
-
-function manualCheckUpdate() {
-  checkForAppUpdate(false);
 }
 
 function showForceUpdateGate(payload, isTest) {
   activeUpdatePayload = payload;
   isTestUpdatePreview = !!isTest;
-
-  document.getElementById('updBadge').textContent = isTest
-    ? `PREVIEW • v${payload.version}`
-    : `UPDATE REQUIRED • v${payload.version}`;
+  document.getElementById('updBadge').textContent = isTest ? `PREVIEW • v${payload.version}` : `UPDATE REQUIRED • v${payload.version}`;
   document.getElementById('updTitle').textContent = prefs.lang === 'hi'
     ? `नया अपडेट v${payload.version} आ गया है`
     : `JebCheck v${payload.version} Available`;
   document.getElementById('updSub').textContent = prefs.lang === 'hi'
-    ? `आप अभी v${APP_VERSION} चला रहे हैं। आगे बढ़ने के लिए नया वर्जन अपडेट करें।`
-    : `You are on v${APP_VERSION}. Please update to continue using JebCheck.`;
-
+    ? `आप अभी v${APP_VERSION} चला रहे हैं। आगे बढ़ने के लिए अपडेट करें।`
+    : `You are on v${APP_VERSION}. Please update to continue.`;
   const notes = (payload.notes && payload.notes.length) ? payload.notes : ['New features & fixes'];
   document.getElementById('updNotes').innerHTML = notes.map(n => `<li>${escHtml(n)}</li>`).join('');
   document.getElementById('updActionBtn').textContent = prefs.lang === 'hi' ? 'अभी अपडेट करें' : 'Update Now';
   document.getElementById('updTestClose').style.display = isTest ? 'block' : 'none';
-
   document.getElementById('forceUpdateGate').classList.add('open');
 }
 
 function openTestUpdateCard() {
+  closeModal('devSheet');
   showForceUpdateGate({
-    version: '2.5',
+    version: '3.1',
     apkUrl: 'https://github.com/sehan-maker/JebCheck/releases/latest/download/JebCheck-release.apk',
-    notes: [
-      'Faster startup & smoother animations',
-      'Improved Google Sheets auto-sync reliability',
-      'New offline reminder controls'
-    ]
+    notes: ['Preview of mandatory update gate', 'Fast direct APK installer']
   }, true);
 }
 
@@ -2973,14 +4333,8 @@ function closeTestUpdateCard() {
 }
 
 function triggerApkUpdate() {
-  if (!activeUpdatePayload || !activeUpdatePayload.apkUrl) {
-    showToast('APK download link missing in version.json');
-    return;
-  }
-  if (isTestUpdatePreview) {
-    showToast('Preview mode — real update triggers APK download');
-    return;
-  }
+  if (!activeUpdatePayload || !activeUpdatePayload.apkUrl) return;
+  if (isTestUpdatePreview) { showToast('Preview mode'); return; }
   const url = activeUpdatePayload.apkUrl;
   try {
     if (window.AndroidBridge && typeof window.AndroidBridge.downloadAndInstall === 'function') {
@@ -2991,103 +4345,41 @@ function triggerApkUpdate() {
   window.open(url, '_blank');
 }
 
-/* Export / Import / Clear */
-function downloadFile(filename, content, mime) {
-  const blob = new Blob([content], { type: mime });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
+/* Modals, Back Button, Toast & Pager */
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
-function exportJson() {
-  const data = JSON.stringify({ app: 'JebCheck', version: APP_VERSION, exportedAt: new Date().toISOString(), transactions }, null, 2);
-  downloadFile(`JebCheck_Backup_${getLocalDateStr()}.json`, data, 'application/json');
-  showToast('JSON backup downloaded');
-}
-
-function importJson(ev) {
-  const file = ev.target.files && ev.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    try {
-      const parsed = JSON.parse(reader.result);
-      const arr = Array.isArray(parsed) ? parsed : parsed.transactions;
-      if (!Array.isArray(arr)) throw new Error('Bad JSON');
-      transactions = arr;
-      saveTransactions(true);
-      renderAll();
-      showToast(`Imported ${arr.length} entries`);
-    } catch (_) {
-      showToast('Invalid JSON file');
-    }
-    ev.target.value = '';
-  };
-  reader.readAsText(file);
-}
-
-function exportCsv() {
-  const header = 'ID,Date,Time,Type,Mode,Note,Amount\n';
-  const rows = transactions.map(tx =>
-    [tx.id, tx.date, tx.time, tx.type, tx.mode, `"${String(tx.note || '').replace(/"/g, '""')}"`, tx.amount].join(',')
-  ).join('\n');
-  downloadFile(`JebCheck_${getLocalDateStr()}.csv`, header + rows, 'text/csv;charset=utf-8');
-  showToast('CSV exported');
-}
-
-function confirmLoadSample() {
-  transactions = buildSampleData();
-  saveTransactions(false);
-  renderAll();
-  showToast('Sample data loaded');
-}
-
-function clearAllData() {
-  const btn = document.getElementById('clearAllBtn');
-  if (clearConfirmStep === 0) {
-    clearConfirmStep = 1;
-    btn.textContent = prefs.lang === 'hi' ? 'पक्का? फिर से दबाएं' : 'Tap again to Clear All';
-    setTimeout(() => {
-      clearConfirmStep = 0;
-      btn.textContent = t('clearAll');
-    }, 3500);
-    return;
+window.handleAndroidBack = function() {
+  const updGate = document.getElementById('forceUpdateGate');
+  if (updGate.classList.contains('open')) {
+    if (isTestUpdatePreview) closeTestUpdateCard();
+    return true;
   }
-  clearConfirmStep = 0;
-  btn.textContent = t('clearAll');
-  transactions = [];
-  SafeStorage.set(KEY_SEEDED, '1');
-  saveTransactions(true);
-  renderAll();
-  showToast('All entries cleared');
-}
+  const openSheet = document.querySelector('.modal-backdrop.open');
+  if (openSheet) { openSheet.classList.remove('open'); return true; }
+  if (document.getElementById('onboardingOverlay').classList.contains('open')) return true;
+  if (currentTab !== 0) { goToTab(0); return true; }
+  return false;
+};
 
-/* Toast */
 function showToast(msg, withUndo = false) {
   const el = document.getElementById('toast');
   document.getElementById('toastMsg').textContent = msg;
   document.getElementById('toastUndo').style.display = withUndo ? 'inline-block' : 'none';
   el.classList.add('show');
   if (toastTimer) clearTimeout(toastTimer);
-  toastTimer = setTimeout(hideToast, 4000);
+  toastTimer = setTimeout(hideToast, 3600);
 }
-function hideToast() {
-  document.getElementById('toast').classList.remove('show');
-}
+function hideToast() { document.getElementById('toast').classList.remove('show'); }
 
-/* Pager & Swipe */
 function goToTab(idx) {
-  currentTab = Math.max(0, Math.min(2, idx));
-  document.getElementById('pagerTrack').style.transform = `translate3d(-${currentTab * 33.333333}%, 0, 0)`;
-  for (let i = 0; i < 3; i++) {
-    document.getElementById('nav' + i).classList.toggle('active', i === currentTab);
-  }
+  currentTab = Math.max(0, Math.min(3, idx));
+  document.getElementById('pagerTrack').style.transform = `translate3d(-${currentTab * 25}%, 0, 0)`;
+  for (let i = 0; i < 4; i++) document.getElementById('nav' + i).classList.toggle('active', i === currentTab);
+  document.getElementById('udhariFab').classList.toggle('show', currentTab === 2);
   if (currentTab === 1) renderBill();
+  if (currentTab === 2) renderUdhari();
+  if (currentTab === 3) refreshVaultStatus();
 }
 
 function initSwipePager() {
@@ -3113,17 +4405,13 @@ function initSwipePager() {
       if (Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(dy) * 1.5) {
         horizontal = true;
         track.classList.add('dragging');
-      } else if (Math.abs(dy) > 14) {
-        tracking = false;
-        return;
-      } else {
-        return;
-      }
+      } else if (Math.abs(dy) > 14) { tracking = false; return; }
+      else return;
     }
     const basePx = -currentTab * width;
     let nextPx = basePx + dx;
-    if (nextPx > 0) nextPx *= 0.25;
-    if (nextPx < -2 * width) nextPx = -2 * width + (nextPx + 2 * width) * 0.25;
+    if (nextPx > 0) nextPx *= 0.2;
+    if (nextPx < -3 * width) nextPx = -3 * width + (nextPx + 3 * width) * 0.2;
     track.style.transform = `translate3d(${nextPx}px, 0, 0)`;
   }, { passive: true });
 
@@ -3133,22 +4421,16 @@ function initSwipePager() {
     track.classList.remove('dragging');
     if (horizontal) {
       const dx = endX - startX;
-      if (dx < -width * 0.22 && currentTab < 2) currentTab++;
+      if (dx < -width * 0.22 && currentTab < 3) currentTab++;
       else if (dx > width * 0.22 && currentTab > 0) currentTab--;
       goToTab(currentTab);
     }
     horizontal = false;
   }
 
-  viewport.addEventListener('touchend', e => {
-    finishSwipe(e.changedTouches[0]?.clientX ?? startX);
-  }, { passive: true });
-
+  viewport.addEventListener('touchend', e => finishSwipe(e.changedTouches[0]?.clientX ?? startX), { passive: true });
   viewport.addEventListener('touchcancel', () => {
-    tracking = false;
-    horizontal = false;
-    track.classList.remove('dragging');
-    goToTab(currentTab);
+    tracking = false; horizontal = false; track.classList.remove('dragging'); goToTab(currentTab);
   }, { passive: true });
 }
 
@@ -3159,10 +4441,16 @@ function hideSplash() {
   if (splashTimer) { clearTimeout(splashTimer); splashTimer = null; }
 }
 
-window.addEventListener('online', () => {
-  checkForAppUpdate(true);
-  if (prefs.syncUrl && prefs.pendingSync > 0) syncToGoogleSheet(true);
-});
+function afterSplashBoot() {
+  hideSplash();
+  const locked = checkLockedUpdateOnBoot();
+  if (!locked) {
+    if (!prefs.onboarded) showOnboarding();
+    checkForAppUpdate(true);
+  }
+}
+
+window.addEventListener('online', () => { checkForAppUpdate(true); });
 
 document.addEventListener('DOMContentLoaded', () => {
   try {
@@ -3170,11 +4458,17 @@ document.addEventListener('DOMContentLoaded', () => {
     initSwipePager();
     renderAll();
     goToTab(0);
-    splashTimer = setTimeout(() => {
-      hideSplash();
-      const locked = checkLockedUpdateOnBoot();
-      if (!locked) checkForAppUpdate(true);
-    }, 1550);
+
+    const splashEl = document.getElementById('splash');
+    if (prefs.splashSpeed === 'off') {
+      splashEl.style.transition = 'none';
+      afterSplashBoot();
+    } else if (prefs.splashSpeed === 'fast') {
+      splashEl.classList.add('fast');
+      splashTimer = setTimeout(afterSplashBoot, 480);
+    } else {
+      splashTimer = setTimeout(afterSplashBoot, 1500);
+    }
   } catch (err) {
     hideSplash();
     console.error(err);
