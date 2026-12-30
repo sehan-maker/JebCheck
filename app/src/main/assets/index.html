@@ -1,1 +1,3185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0B0E11">
+<title>JebCheck</title>
+<style>
+  :root {
+    --bg: #0B0E11;
+    --surface: #13181F;
+    --surface-2: #1A212B;
+    --surface-3: #222B38;
+    --border: rgba(255,255,255,0.08);
+    --text: #F2F5F8;
+    --muted: #8E9AA8;
+    --accent: #10B981;
+    --accent-soft: rgba(16,185,129,0.14);
+    --amber: #F59E0B;
+    --amber-soft: rgba(245,158,11,0.15);
+    --red: #EF4444;
+    --red-soft: rgba(239,68,68,0.14);
+    --blue: #3B82F6;
+    --blue-soft: rgba(59,130,246,0.15);
+    --shadow: 0 10px 30px rgba(0,0,0,0.35);
 
+    /* Dynamic Number Scaling Tokens (Normal) */
+    --num-hero: 34px;
+    --num-card: 18px;
+    --num-input: 28px;
+    --num-row: 16px;
+    --num-sub: 12.5px;
+    --num-cal: 9.5px;
+  }
+
+  body.light {
+    --bg: #F4F6F8;
+    --surface: #FFFFFF;
+    --surface-2: #F0F3F6;
+    --surface-3: #E5EAEF;
+    --border: rgba(15,23,42,0.09);
+    --text: #0F172A;
+    --muted: #64748B;
+    --shadow: 0 8px 24px rgba(15,23,42,0.08);
+  }
+
+  body.size-large {
+    --num-hero: 40px;
+    --num-card: 21px;
+    --num-input: 32px;
+    --num-row: 19px;
+    --num-sub: 14px;
+    --num-cal: 11px;
+  }
+
+  body.size-xl {
+    --num-hero: 46px;
+    --num-card: 24px;
+    --num-input: 36px;
+    --num-row: 22px;
+    --num-sub: 15.5px;
+    --num-cal: 12px;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  input, textarea {
+    user-select: text;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif;
+    overflow: hidden;
+  }
+
+  .num {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+
+  /* Splash Screen */
+  #splash {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: #0B0E11;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.45s ease, visibility 0.45s ease;
+  }
+  #splash.hide {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .splash-svg {
+    width: 240px;
+    height: 92px;
+    overflow: visible;
+  }
+  .splash-text {
+    font-family: Georgia, "Times New Roman", serif;
+    font-style: italic;
+    font-size: 46px;
+    font-weight: 700;
+    fill: transparent;
+    stroke: #10B981;
+    stroke-width: 1.5;
+    stroke-dasharray: 420;
+    stroke-dashoffset: 420;
+    animation: drawText 1.25s ease forwards, fillText 0.45s ease 0.95s forwards;
+  }
+  .splash-curve {
+    fill: none;
+    stroke: #10B981;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-dasharray: 220;
+    stroke-dashoffset: 220;
+    animation: drawCurve 0.75s ease 0.6s forwards;
+  }
+  .splash-by {
+    margin-top: 10px;
+    font-size: 12px;
+    letter-spacing: 0.22em;
+    text-transform: lowercase;
+    color: #8E9AA8;
+    opacity: 0;
+    animation: fadeInUp 0.5s ease 0.9s forwards;
+  }
+  @keyframes drawText { to { stroke-dashoffset: 0; } }
+  @keyframes fillText { to { fill: #F2F5F8; } }
+  @keyframes drawCurve { to { stroke-dashoffset: 0; } }
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* App Layout */
+  .app-shell {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100dvh;
+    max-width: 520px;
+    margin: 0 auto;
+    position: relative;
+    background: var(--bg);
+  }
+
+  /* Top Header */
+  .topbar {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px 10px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    z-index: 20;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+  .brand-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 16px;
+  }
+  .brand-name {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .date-pill {
+    font-size: 11px;
+    color: var(--muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 3px 8px;
+    border-radius: 999px;
+  }
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .icon-btn {
+    height: 34px;
+    min-width: 34px;
+    padding: 0 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .icon-btn:active { transform: scale(0.95); }
+
+  /* Pager */
+  .pager-viewport {
+    flex: 1 1 auto;
+    overflow: hidden;
+    position: relative;
+    width: 100%;
+  }
+  .pager-track {
+    display: flex;
+    width: 300%;
+    height: 100%;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+  }
+  .pager-track.dragging { transition: none; }
+  .tab-page {
+    width: 33.333333%;
+    height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 12px 14px 92px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+
+  /* Low Balance Banner */
+  .low-banner {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--amber-soft);
+    border: 1px solid rgba(245,158,11,0.35);
+    color: var(--amber);
+    border-radius: 14px;
+    padding: 9px 12px;
+    margin-bottom: 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .low-banner.show { display: flex; }
+
+  /* Hero Balance Card */
+  .hero-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .hero-label {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 500;
+    margin-bottom: 4px;
+  }
+  .hero-balance {
+    font-size: var(--num-hero);
+    font-weight: 800;
+    line-height: 1.08;
+    color: var(--text);
+  }
+  .hero-balance.negative { color: var(--red); }
+  .add-money-btn {
+    border: 1px solid rgba(16,185,129,0.35);
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-radius: 12px;
+    padding: 8px 12px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .add-money-btn:active { transform: scale(0.96); }
+
+  .split-line {
+    margin-top: 8px;
+    font-size: var(--num-sub);
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .split-line strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .progress-wrap {
+    margin-top: 12px;
+  }
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-bottom: 5px;
+  }
+  .progress-track {
+    width: 100%;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--surface-3);
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--accent);
+    transition: width 0.35s ease, background 0.3s ease;
+  }
+
+  .summary-strip {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: var(--num-sub);
+    color: var(--muted);
+  }
+  .summary-strip strong {
+    color: var(--text);
+    font-weight: 700;
+  }
+
+  /* Entry Card */
+  .amount-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 8px 12px;
+    margin-bottom: 10px;
+  }
+  .amount-box:focus-within {
+    border-color: var(--accent);
+  }
+  .rupee-sign {
+    font-size: var(--num-input);
+    font-weight: 800;
+    color: var(--accent);
+    line-height: 1;
+  }
+  .amount-input {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-size: var(--num-input);
+    font-weight: 800;
+  }
+  .amount-input::placeholder { color: var(--muted); opacity: 0.45; }
+  .clear-btn {
+    border: none;
+    background: var(--surface-3);
+    color: var(--muted);
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 5px 9px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  .recent-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .recent-pills:empty { display: none; }
+  .recent-pill {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 12px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .recent-pill:active { transform: scale(0.96); }
+
+  .entry-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .note-input {
+    flex: 1;
+    min-width: 0;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+    color: var(--text);
+    font-size: 14px;
+    outline: none;
+  }
+  .note-input:focus { border-color: var(--accent); }
+
+  .mode-toggle {
+    display: inline-flex;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 3px;
+    flex-shrink: 0;
+  }
+  .mode-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 7px 11px;
+    border-radius: 9px;
+    cursor: pointer;
+  }
+  .mode-btn.active {
+    background: var(--surface-3);
+    color: var(--text);
+  }
+
+  .primary-btn {
+    width: 100%;
+    border: none;
+    background: var(--accent);
+    color: #062218;
+    font-size: 14.5px;
+    font-weight: 800;
+    padding: 12px;
+    border-radius: 13px;
+    cursor: pointer;
+  }
+  .primary-btn:active { transform: scale(0.985); }
+
+  /* Section Heading */
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 14px 2px 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  /* Transaction Rows */
+  .tx-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 11px 12px;
+    margin-bottom: 8px;
+    cursor: pointer;
+  }
+  .tx-item:active { background: var(--surface-2); }
+  .tx-left {
+    min-width: 0;
+    flex: 1;
+  }
+  .tx-note {
+    font-size: 14.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .tx-meta {
+    margin-top: 3px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .badge {
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: var(--surface-2);
+    color: var(--muted);
+  }
+  .badge.upi { color: var(--blue); background: var(--blue-soft); }
+  .badge.cash { color: var(--amber); background: var(--amber-soft); }
+  .tx-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .tx-amount {
+    font-size: var(--num-row);
+    font-weight: 800;
+    color: var(--text);
+  }
+  .tx-amount.income {
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 3px 8px;
+    border-radius: 8px;
+  }
+  .del-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .del-btn:active {
+    background: var(--red-soft);
+    color: var(--red);
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 24px 12px;
+    color: var(--muted);
+    font-size: 13px;
+    background: var(--surface);
+    border: 1px dashed var(--border);
+    border-radius: 14px;
+  }
+
+  /* BILL TAB - Upper Half Card */
+  .bill-top-card {
+    padding: 12px;
+  }
+  .bill-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .month-nav {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .nav-arrow {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .month-label {
+    font-size: 14.5px;
+    font-weight: 700;
+    min-width: 82px;
+    text-align: center;
+  }
+
+  .seg-toggle {
+    display: inline-flex;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 2px;
+  }
+  .seg-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .seg-btn.active {
+    background: var(--accent);
+    color: #062218;
+  }
+
+  .upper-stage {
+    min-height: 224px;
+  }
+
+  /* Calendar */
+  .cal-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    margin-bottom: 4px;
+  }
+  .cal-wd {
+    text-align: center;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+  }
+  .cal-cell {
+    height: 36px;
+    border-radius: 9px;
+    background: var(--surface-2);
+    border: 1px solid transparent;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 2px;
+  }
+  .cal-cell.empty {
+    background: transparent;
+    pointer-events: none;
+  }
+  .cal-cell.has-spend-1 { background: rgba(16,185,129,0.12); }
+  .cal-cell.has-spend-2 { background: rgba(16,185,129,0.24); }
+  .cal-cell.has-spend-3 { background: rgba(16,185,129,0.38); }
+  .cal-cell.today { border-color: var(--accent); }
+  .cal-cell.selected {
+    border-color: var(--text);
+    box-shadow: inset 0 0 0 1px var(--text);
+  }
+  .cal-day {
+    font-size: 11.5px;
+    font-weight: 700;
+    line-height: 1.1;
+  }
+  .cal-amt {
+    font-size: var(--num-cal);
+    color: var(--accent);
+    font-weight: 700;
+    line-height: 1.1;
+    margin-top: 1px;
+  }
+
+  .filter-chip-bar {
+    display: none;
+    margin-top: 8px;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-radius: 10px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .filter-chip-bar.show { display: flex; }
+  .filter-chip-bar button {
+    border: none;
+    background: transparent;
+    color: var(--accent);
+    font-weight: 800;
+    cursor: pointer;
+    font-size: 13px;
+  }
+
+  /* Chart */
+  .chart-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .compare-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--muted);
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 9px;
+    cursor: pointer;
+  }
+  .compare-btn.active {
+    background: var(--blue-soft);
+    border-color: rgba(59,130,246,0.45);
+    color: var(--blue);
+  }
+  .chart-readout {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 7px 10px;
+    font-size: 12px;
+    margin-bottom: 8px;
+    min-height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .chart-svg-wrap {
+    width: 100%;
+    height: 132px;
+    background: var(--surface-2);
+    border-radius: 12px;
+    padding: 8px 6px 4px;
+    overflow: hidden;
+  }
+  .chart-split-foot {
+    margin-top: 7px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+
+  /* 3-Pill Summary */
+  .pill-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .stat-pill {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px;
+  }
+  .stat-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+  .stat-val {
+    margin-top: 4px;
+    font-size: var(--num-card);
+    font-weight: 800;
+  }
+  .stat-val.green { color: var(--accent); }
+  .stat-val.red { color: var(--red); }
+
+  .cf-note {
+    font-size: 11.5px;
+    color: var(--muted);
+    margin: 2px 4px 10px;
+  }
+
+  /* Search & Filter Bar */
+  .search-filter-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px;
+    margin-bottom: 10px;
+  }
+  .search-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 7px 10px;
+    margin-bottom: 8px;
+  }
+  .search-row input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-size: 13.5px;
+    outline: none;
+  }
+  .filter-pills {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .f-pill {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .f-pill.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #062218;
+  }
+  .filter-status {
+    display: none;
+    margin-top: 8px;
+    padding-top: 7px;
+    border-top: 1px solid var(--border);
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .filter-status.show { display: flex; }
+  .reset-link {
+    border: none;
+    background: transparent;
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 12px;
+    cursor: pointer;
+  }
+
+  .day-group-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 12px 4px 6px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .day-group-total {
+    font-size: var(--num-sub);
+    color: var(--text);
+  }
+
+  /* Settings */
+  .set-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 10px;
+  }
+  .set-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .set-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .set-info { flex: 1; min-width: 0; }
+  .set-label { font-size: 14px; font-weight: 600; }
+  .set-desc { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+  .switch {
+    position: relative;
+    width: 44px;
+    height: 24px;
+    flex-shrink: 0;
+  }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute;
+    inset: 0;
+    background: var(--surface-3);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .slider:before {
+    content: "";
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    left: 3px;
+    top: 3px;
+    border-radius: 50%;
+    background: #fff;
+    transition: 0.2s;
+  }
+  .switch input:checked + .slider { background: var(--accent); }
+  .switch input:checked + .slider:before { transform: translateX(20px); }
+
+  .set-input {
+    width: 100%;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 11px;
+    color: var(--text);
+    font-size: 13px;
+    outline: none;
+    margin-top: 6px;
+  }
+  .set-input.inline-sm {
+    width: 96px;
+    margin-top: 0;
+    padding: 6px 8px;
+    text-align: center;
+    font-weight: 700;
+  }
+
+  .btn-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .sec-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 10px;
+    border-radius: 11px;
+    cursor: pointer;
+  }
+  .sec-btn:active { transform: scale(0.97); }
+  .sec-btn.accent {
+    background: var(--accent-soft);
+    border-color: rgba(16,185,129,0.35);
+    color: var(--accent);
+  }
+  .sec-btn.danger {
+    background: var(--red-soft);
+    border-color: rgba(239,68,68,0.35);
+    color: var(--red);
+  }
+
+  .status-pill {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--muted);
+  }
+  .status-pill.ok { background: var(--accent-soft); color: var(--accent); }
+  .status-pill.warn { background: var(--amber-soft); color: var(--amber); }
+
+  .footer-credit {
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    padding: 10px 0 6px;
+    letter-spacing: 0.04em;
+  }
+
+  /* Bottom Nav */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 520px;
+    height: 62px;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    z-index: 30;
+  }
+  .nav-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    position: relative;
+  }
+  .nav-btn.active { color: var(--accent); }
+  .nav-btn.active::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    width: 28px;
+    height: 3px;
+    border-radius: 0 0 4px 4px;
+    background: var(--accent);
+  }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.68);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 100;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-sheet {
+    width: 100%;
+    max-width: 520px;
+    background: var(--surface);
+    border-top-left-radius: 22px;
+    border-top-right-radius: 22px;
+    border-top: 1px solid var(--border);
+    padding: 16px 16px 24px;
+    max-height: 88dvh;
+    overflow-y: auto;
+  }
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .modal-title { font-size: 16px; font-weight: 800; }
+  .close-x {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: none;
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 16px;
+    cursor: pointer;
+  }
+
+  /* Force Update Overlay */
+  #forceUpdateGate {
+    position: fixed;
+    inset: 0;
+    z-index: 9500;
+    background: rgba(7,10,14,0.92);
+    backdrop-filter: blur(8px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  #forceUpdateGate.open { display: flex; }
+  .update-card {
+    width: 100%;
+    max-width: 380px;
+    background: var(--surface);
+    border: 1px solid rgba(16,185,129,0.4);
+    border-radius: 22px;
+    padding: 22px 18px;
+    box-shadow: var(--shadow);
+  }
+  .update-badge {
+    display: inline-block;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .update-title {
+    font-size: 20px;
+    font-weight: 800;
+    margin: 0 0 6px;
+  }
+  .update-sub {
+    font-size: 13px;
+    color: var(--muted);
+    margin: 0 0 14px;
+    line-height: 1.45;
+  }
+  .update-notes {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 14px 12px 26px;
+    margin: 0 0 16px;
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--text);
+  }
+  .update-notes li { margin-bottom: 4px; }
+  .update-test-close {
+    width: 100%;
+    margin-top: 8px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 9px;
+    border-radius: 11px;
+    cursor: pointer;
+    display: none;
+  }
+
+  /* Toast */
+  #toast {
+    position: fixed;
+    left: 50%;
+    bottom: 74px;
+    transform: translate(-50%, 16px);
+    background: #18202B;
+    color: #F8FAFC;
+    border: 1px solid rgba(255,255,255,0.12);
+    padding: 10px 14px;
+    border-radius: 13px;
+    font-size: 13px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 200;
+    box-shadow: var(--shadow);
+    max-width: 92vw;
+  }
+  #toast.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+    pointer-events: auto;
+  }
+  .undo-btn {
+    border: none;
+    background: var(--accent);
+    color: #062218;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<!-- Curved Calligraphy Splash -->
+<div id="splash" onclick="hideSplash()">
+  <svg class="splash-svg" viewBox="0 0 260 95" aria-label="JebCheck">
+    <text x="130" y="58" text-anchor="middle" class="splash-text">JebCheck</text>
+    <path d="M44 74 Q130 92 216 70" class="splash-curve"></path>
+  </svg>
+  <div class="splash-by">by sehan</div>
+</div>
+
+<!-- Mandatory Force-Update Gate -->
+<div id="forceUpdateGate" role="dialog" aria-modal="true">
+  <div class="update-card">
+    <div class="update-badge" id="updBadge">UPDATE REQUIRED</div>
+    <h2 class="update-title" id="updTitle">New Update Available</h2>
+    <p class="update-sub" id="updSub">Please update JebCheck to continue using the app.</p>
+    <ul class="update-notes" id="updNotes"></ul>
+    <button class="primary-btn" id="updActionBtn" onclick="triggerApkUpdate()">Update Now</button>
+    <button class="update-test-close" id="updTestClose" onclick="closeTestUpdateCard()">Close Preview</button>
+  </div>
+</div>
+
+<div class="app-shell">
+  <!-- Header -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">₹</div>
+      <div class="brand-name">JebCheck</div>
+      <div class="date-pill" id="headerDate">--</div>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn" id="langBtn" onclick="toggleLang()">EN</button>
+      <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" aria-label="Theme">☾</button>
+    </div>
+  </header>
+
+  <!-- Swipeable Pager -->
+  <main class="pager-viewport" id="pagerViewport">
+    <div class="pager-track" id="pagerTrack">
+
+      <!-- TAB 0: HOME -->
+      <section class="tab-page" id="pageHome">
+        <div class="low-banner" id="lowBalBanner">
+          <span id="lowBalText">Low balance warning</span>
+          <button class="add-money-btn" style="padding:4px 9px;font-size:11px;" onclick="openAddMoneyModal()" data-i18n="addMoneyBtn">+ Add</button>
+        </div>
+
+        <!-- Remaining Money Hero Card -->
+        <div class="card">
+          <div class="hero-top">
+            <div>
+              <div class="hero-label" data-i18n="remainingLabel">Remaining Money</div>
+              <div class="hero-balance num" id="heroBalance">₹0</div>
+            </div>
+            <button class="add-money-btn" onclick="openAddMoneyModal()" data-i18n="addMoneyBtn">+ Add Money</button>
+          </div>
+
+          <div class="split-line num">
+            <span><span data-i18n="cash">Cash</span> <strong id="heroCash">₹0</strong></span>
+            <span>•</span>
+            <span><span data-i18n="upi">UPI</span> <strong id="heroUpi">₹0</strong></span>
+          </div>
+
+          <div class="progress-wrap">
+            <div class="progress-meta">
+              <span data-i18n="walletHealth">Balance Left</span>
+              <span class="num" id="heroPct">100%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="heroBar" style="width:100%;"></div>
+            </div>
+          </div>
+
+          <div class="summary-strip num">
+            <span><span data-i18n="today">Today</span>: <strong id="homeTodaySpend">₹0</strong></span>
+            <span><span data-i18n="thisMonth">This Month</span>: <strong id="homeMonthSpend">₹0</strong></span>
+          </div>
+        </div>
+
+        <!-- 2-Second Expense Entry Card -->
+        <div class="card">
+          <div class="amount-box">
+            <span class="rupee-sign">₹</span>
+            <input type="number" inputmode="decimal" id="expAmount" class="amount-input num" placeholder="0">
+            <button class="clear-btn" onclick="clearExpInput()" data-i18n="clear">Clear</button>
+          </div>
+
+          <div class="recent-pills" id="recentPills"></div>
+
+          <div class="entry-row">
+            <input type="text" id="expNote" class="note-input" placeholder="Note (Bus, Tea, Snacks...)">
+            <div class="mode-toggle">
+              <button class="mode-btn active" id="expModeCash" onclick="setExpMode('cash')" data-i18n="cash">Cash</button>
+              <button class="mode-btn" id="expModeUpi" onclick="setExpMode('upi')" data-i18n="upi">UPI</button>
+            </div>
+          </div>
+
+          <button class="primary-btn" onclick="addExpense()" data-i18n="addExpenseBtn">+ Add Expense</button>
+        </div>
+
+        <!-- Today's Entries -->
+        <div class="section-head">
+          <span data-i18n="todayEntries">Today's Entries</span>
+          <span class="num" id="todayCount">0</span>
+        </div>
+        <div id="todayList"></div>
+      </section>
+
+      <!-- TAB 1: BILL / HISAB -->
+      <section class="tab-page" id="pageBill">
+        <!-- Upper Half: Calendar / Chart Alternative -->
+        <div class="card bill-top-card">
+          <div class="bill-header">
+            <div class="month-nav">
+              <button class="nav-arrow" onclick="changeBillMonth(-1)">‹</button>
+              <div class="month-label" id="billMonthLabel">Dec 2026</div>
+              <button class="nav-arrow" onclick="changeBillMonth(1)">›</button>
+            </div>
+            <div class="seg-toggle">
+              <button class="seg-btn active" id="viewCalBtn" onclick="setBillView('calendar')" data-i18n="calendar">Calendar</button>
+              <button class="seg-btn" id="viewChartBtn" onclick="setBillView('chart')" data-i18n="chart">Chart</button>
+            </div>
+          </div>
+
+          <div class="upper-stage">
+            <!-- Calendar View -->
+            <div id="calendarPane">
+              <div class="cal-weekdays" id="calWeekdays"></div>
+              <div class="cal-grid" id="calGrid"></div>
+              <div class="filter-chip-bar" id="calDateChip">
+                <span id="calDateChipText">Showing --</span>
+                <button onclick="clearSelectedDate()">✕</button>
+              </div>
+            </div>
+
+            <!-- Chart View -->
+            <div id="chartPane" style="display:none;">
+              <div class="chart-controls">
+                <div class="seg-toggle">
+                  <button class="seg-btn active" id="chartDailyBtn" onclick="setChartMode('daily')" data-i18n="daily">Daily</button>
+                  <button class="seg-btn" id="chartMonthlyBtn" onclick="setChartMode('monthly')" data-i18n="monthly">Monthly</button>
+                </div>
+                <button class="compare-btn" id="compareToggleBtn" onclick="toggleCompareMode()" data-i18n="compare">Compare</button>
+              </div>
+
+              <div class="chart-readout num" id="chartReadout">--</div>
+              <div class="chart-svg-wrap" id="chartSvgWrap"></div>
+              <div class="chart-split-foot num" id="chartSplitFoot"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3-Pill Summary -->
+        <div class="pill-grid">
+          <div class="stat-pill">
+            <div class="stat-label" data-i18n="added">Added</div>
+            <div class="stat-val green num" id="billAdded">₹0</div>
+          </div>
+          <div class="stat-pill">
+            <div class="stat-label" data-i18n="spent">Spent</div>
+            <div class="stat-val num" id="billSpent">₹0</div>
+          </div>
+          <div class="stat-pill">
+            <div class="stat-label" data-i18n="left">Left</div>
+            <div class="stat-val num" id="billLeft">₹0</div>
+          </div>
+        </div>
+        <div class="cf-note num" id="billCarryNote"></div>
+
+        <!-- Search & Filter Bar -->
+        <div class="search-filter-card">
+          <div class="search-row">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--muted);flex-shrink:0;">
+              <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="text" id="billSearchInput" placeholder="Search note or amount..." oninput="onBillSearchInput()">
+            <button class="clear-btn" id="searchClearBtn" style="display:none;" onclick="clearBillSearch()">✕</button>
+          </div>
+          <div class="filter-pills">
+            <button class="f-pill active" id="fltAll" onclick="setBillFilter('all')" data-i18n="all">All</button>
+            <button class="f-pill" id="fltCash" onclick="setBillFilter('cash')" data-i18n="cash">Cash</button>
+            <button class="f-pill" id="fltUpi" onclick="setBillFilter('upi')" data-i18n="upi">UPI</button>
+            <button class="f-pill" id="fltAdd" onclick="setBillFilter('add')" data-i18n="add">Add</button>
+          </div>
+          <div class="filter-status num" id="filterStatusRow">
+            <span id="filterStatusText"></span>
+            <button class="reset-link" onclick="resetBillFilters()" data-i18n="reset">Reset</button>
+          </div>
+        </div>
+
+        <!-- Grouped Entries -->
+        <div id="billList"></div>
+      </section>
+
+      <!-- TAB 2: SETTINGS -->
+      <section class="tab-page" id="pageSettings">
+        <!-- Display & Logic -->
+        <div class="card">
+          <div class="set-title" data-i18n="displayPrefs">Display & Preferences</div>
+
+          <div class="set-row">
+            <div class="set-info">
+              <div class="set-label" data-i18n="numberSize">Number Size</div>
+              <div class="set-desc" data-i18n="numberSizeDesc">Scale balance & entry numbers</div>
+            </div>
+            <div class="seg-toggle">
+              <button class="seg-btn active" id="szNormal" onclick="setNumberSize('normal')">N</button>
+              <button class="seg-btn" id="szLarge" onclick="setNumberSize('large')">L</button>
+              <button class="seg-btn" id="szXl" onclick="setNumberSize('xl')">XL</button>
+            </div>
+          </div>
+
+          <div class="set-row">
+            <div class="set-info">
+              <div class="set-label" data-i18n="carryForward">Monthly Carry-Forward</div>
+              <div class="set-desc" data-i18n="carryForwardDesc">Carry leftover balance to next month</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="carryForwardToggle" onchange="toggleCarryForward()">
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Offline Notifications -->
+        <div class="card">
+          <div class="set-title" data-i18n="remindersTitle">Smart Offline Reminders</div>
+
+          <div class="set-row">
+            <div class="set-info">
+              <div class="set-label" data-i18n="nightNudge">Daily Night Nudge</div>
+              <div class="set-desc" data-i18n="nightNudgeDesc">Gentle offline reminder to log spends</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="nightNudgeToggle" onchange="saveNotificationSettings()">
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="set-row">
+            <div class="set-info">
+              <div class="set-label" data-i18n="reminderTime">Reminder Time</div>
+            </div>
+            <input type="time" id="nightNudgeTime" class="set-input inline-sm" value="21:30" onchange="saveNotificationSettings()">
+          </div>
+
+          <div class="set-row">
+            <div class="set-info">
+              <div class="set-label" data-i18n="smartSkip">Smart Skip</div>
+              <div class="set-desc" data-i18n="smartSkipDesc">Skip reminder if already logged today</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="smartSkipToggle" onchange="saveNotificationSettings()">
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="set-row">
+            <div class="set-info">
+              <div class="set-label" data-i18n="lowBalAlert">Low Balance Alert (₹)</div>
+              <div class="set-desc" data-i18n="lowBalDesc">Warn when remaining drops below limit</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <input type="number" id="lowBalLimitInput" class="set-input inline-sm num" value="200" onchange="saveNotificationSettings()">
+              <label class="switch">
+                <input type="checkbox" id="lowBalToggle" onchange="saveNotificationSettings()">
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="set-row">
+            <div class="set-info">
+              <div class="set-label" data-i18n="newMonthNudge">New Month Reminder</div>
+              <div class="set-desc" data-i18n="newMonthDesc">1st of every month budget nudge</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="newMonthToggle" onchange="saveNotificationSettings()">
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Google Sheets Auto-Sync -->
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <div class="set-title" style="margin:0;" data-i18n="syncTitle">Google Sheets Auto-Sync</div>
+            <span class="status-pill" id="syncStatusPill">Not set</span>
+          </div>
+          <div class="set-desc" data-i18n="syncDesc">Paste your Apps Script Web App URL (kept blank by default for privacy).</div>
+          <input type="url" id="syncUrlInput" class="set-input" placeholder="https://script.google.com/macros/s/.../exec">
+          <div class="btn-grid">
+            <button class="sec-btn accent" onclick="saveAndSyncNow()" data-i18n="saveSync">Save & Sync Now</button>
+            <button class="sec-btn" id="restoreSheetBtn" onclick="restoreFromSheet()" data-i18n="restoreSheet">Restore Sheet</button>
+          </div>
+          <button class="sec-btn" style="width:100%;margin-top:8px;" onclick="openSetupCodeModal()" data-i18n="quickSetup">Quick Setup / Share Code</button>
+        </div>
+
+        <!-- Online App Updates -->
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <div class="set-title" style="margin:0;" data-i18n="updatesTitle">Online App Updates</div>
+            <span class="status-pill ok" id="versionPill">v2.4</span>
+          </div>
+          <div class="set-desc" data-i18n="updatesDesc">Auto-checks on launch & when online. Locks old version until updated.</div>
+          <input type="url" id="updateUrlInput" class="set-input" placeholder="https://raw.githubusercontent.com/.../version.json">
+          <div class="btn-grid">
+            <button class="sec-btn accent" onclick="manualCheckUpdate()" data-i18n="checkNow">Check Now</button>
+            <button class="sec-btn" onclick="openTestUpdateCard()" data-i18n="testCard">Test Update Card</button>
+          </div>
+        </div>
+
+        <!-- Local Backup & Data -->
+        <div class="card">
+          <div class="set-title" data-i18n="backupTitle">Local Data & Backup</div>
+          <div class="btn-grid">
+            <button class="sec-btn" onclick="exportJson()" data-i18n="exportJson">Export JSON</button>
+            <button class="sec-btn" onclick="document.getElementById('importFile').click()" data-i18n="importJson">Import JSON</button>
+            <button class="sec-btn" onclick="exportCsv()" data-i18n="exportCsv">Export CSV</button>
+            <button class="sec-btn" onclick="confirmLoadSample()" data-i18n="loadSample">Load Sample Data</button>
+          </div>
+          <input type="file" id="importFile" accept=".json,application/json" style="display:none;" onchange="importJson(event)">
+          <button class="sec-btn danger" id="clearAllBtn" style="width:100%;margin-top:8px;" onclick="clearAllData()" data-i18n="clearAll">Clear All Data</button>
+        </div>
+
+        <div class="footer-credit">JebCheck v2.4 • by sehan</div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="nav0" onclick="goToTab(0)">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+        <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"></path>
+      </svg>
+      <span data-i18n="navHome">Home</span>
+    </button>
+    <button class="nav-btn" id="nav1" onclick="goToTab(1)">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+        <rect x="3" y="4" width="18" height="17" rx="2"></rect>
+        <line x1="8" y1="2" x2="8" y2="6"></line><line x1="16" y1="2" x2="16" y2="6"></line>
+        <line x1="3" y1="10" x2="21" y2="10"></line>
+      </svg>
+      <span data-i18n="navBill">Bill</span>
+    </button>
+    <button class="nav-btn" id="nav2" onclick="goToTab(2)">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+      </svg>
+      <span data-i18n="navSettings">Settings</span>
+    </button>
+  </nav>
+</div>
+
+<!-- Add Money Modal -->
+<div class="modal-backdrop" id="addMoneyModal" onclick="if(event.target===this) closeAddMoneyModal()">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <div class="modal-title" data-i18n="addMoneyTitle">Add Money / Budget</div>
+      <button class="close-x" onclick="closeAddMoneyModal()">✕</button>
+    </div>
+    <div class="amount-box">
+      <span class="rupee-sign">₹</span>
+      <input type="number" inputmode="decimal" id="incAmount" class="amount-input num" placeholder="0">
+    </div>
+    <div class="entry-row">
+      <input type="text" id="incNote" class="note-input" placeholder="Monthly Budget, Pocket Money...">
+      <div class="mode-toggle">
+        <button class="mode-btn active" id="incModeCash" onclick="setIncMode('cash')" data-i18n="cash">Cash</button>
+        <button class="mode-btn" id="incModeUpi" onclick="setIncMode('upi')" data-i18n="upi">UPI</button>
+      </div>
+    </div>
+    <button class="primary-btn" onclick="saveAddedMoney()" data-i18n="saveMoneyBtn">Save Money</button>
+  </div>
+</div>
+
+<!-- Edit Entry Modal -->
+<div class="modal-backdrop" id="editModal" onclick="if(event.target===this) closeEditModal()">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <div class="modal-title" data-i18n="editEntryTitle">Edit Entry</div>
+      <button class="close-x" onclick="closeEditModal()">✕</button>
+    </div>
+    <div class="amount-box">
+      <span class="rupee-sign">₹</span>
+      <input type="number" inputmode="decimal" id="editAmount" class="amount-input num" placeholder="0">
+    </div>
+    <div class="entry-row">
+      <input type="text" id="editNote" class="note-input" placeholder="Note...">
+      <div class="mode-toggle">
+        <button class="mode-btn" id="editModeCash" onclick="setEditMode('cash')" data-i18n="cash">Cash</button>
+        <button class="mode-btn" id="editModeUpi" onclick="setEditMode('upi')" data-i18n="upi">UPI</button>
+      </div>
+    </div>
+    <div class="entry-row">
+      <input type="date" id="editDate" class="note-input">
+    </div>
+    <div class="btn-grid">
+      <button class="sec-btn danger" onclick="deleteFromEdit()" data-i18n="delete">Delete</button>
+      <button class="primary-btn" onclick="saveEditedEntry()" data-i18n="saveChanges">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Quick Setup Code Modal -->
+<div class="modal-backdrop" id="setupCodeModal" onclick="if(event.target===this) closeSetupCodeModal()">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <div class="modal-title" data-i18n="quickSetup">Quick Setup / Share Code</div>
+      <button class="close-x" onclick="closeSetupCodeModal()">✕</button>
+    </div>
+    <div class="set-desc" style="margin-bottom:8px;">Copy this code to move your Sync & Update URLs to another phone, or paste a code below to import.</div>
+    <textarea id="setupCodeBox" class="set-input" rows="4" style="font-family:monospace;font-size:12px;"></textarea>
+    <div class="btn-grid">
+      <button class="sec-btn" onclick="copySetupCode()">Copy Code</button>
+      <button class="sec-btn accent" onclick="importSetupCode()">Import Code</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast">
+  <span id="toastMsg"></span>
+  <button class="undo-btn" id="toastUndo" style="display:none;" onclick="undoLastAction()">Undo</button>
+</div>
+
+<script>
+const APP_VERSION = '2.4';
+const DEFAULT_UPDATE_URL = 'https://raw.githubusercontent.com/sehan-maker/JebCheck/main/version.json';
+
+const KEY_TX = 'jebcheck_v2_tx';
+const KEY_PREFS = 'jebcheck_v2_prefs';
+const KEY_REQ_UPD = 'jebcheck_required_update';
+const KEY_SEEDED = 'jebcheck_v2_seeded';
+
+/* SafeStorage with in-memory fallback */
+const SafeStorage = (() => {
+  const mem = {};
+  return {
+    get(k) {
+      try { return localStorage.getItem(k); } catch (_) { return k in mem ? mem[k] : null; }
+    },
+    set(k, v) {
+      mem[k] = String(v);
+      try { localStorage.setItem(k, String(v)); } catch (_) {}
+    },
+    remove(k) {
+      delete mem[k];
+      try { localStorage.removeItem(k); } catch (_) {}
+    }
+  };
+})();
+
+const MONTHS_EN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MONTHS_HI = ['जन','फर','मार्च','अप्रै','मई','जून','जुल','अग','सित','अक्टू','नव','दिस'];
+const DAYS_EN = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const DAYS_HI = ['रवि','सोम','मंगल','बुध','गुरु','शुक्र','शनि'];
+const WD_EN = ['S','M','T','W','T','F','S'];
+const WD_HI = ['र','सो','मं','बु','गु','शु','श'];
+
+const I18N = {
+  en: {
+    remainingLabel: 'Remaining Money',
+    addMoneyBtn: '+ Add Money',
+    cash: 'Cash',
+    upi: 'UPI',
+    walletHealth: 'Balance Left',
+    today: 'Today',
+    thisMonth: 'This Month',
+    clear: 'Clear',
+    addExpenseBtn: '+ Add Expense',
+    todayEntries: "Today's Entries",
+    calendar: 'Calendar',
+    chart: 'Chart',
+    daily: 'Daily',
+    monthly: 'Monthly',
+    compare: 'Compare',
+    added: 'Added',
+    spent: 'Spent',
+    left: 'Left',
+    all: 'All',
+    add: 'Add',
+    reset: 'Reset',
+    displayPrefs: 'Display & Preferences',
+    numberSize: 'Number Size',
+    numberSizeDesc: 'Scale balance & entry numbers',
+    carryForward: 'Monthly Carry-Forward',
+    carryForwardDesc: 'Carry leftover balance to next month',
+    remindersTitle: 'Smart Offline Reminders',
+    nightNudge: 'Daily Night Nudge',
+    nightNudgeDesc: 'Gentle offline reminder to log spends',
+    reminderTime: 'Reminder Time',
+    smartSkip: 'Smart Skip',
+    smartSkipDesc: 'Skip reminder if already logged today',
+    lowBalAlert: 'Low Balance Alert (₹)',
+    lowBalDesc: 'Warn when remaining drops below limit',
+    newMonthNudge: 'New Month Reminder',
+    newMonthDesc: '1st of every month budget nudge',
+    syncTitle: 'Google Sheets Auto-Sync',
+    syncDesc: 'Paste your Apps Script Web App URL (kept blank by default for privacy).',
+    saveSync: 'Save & Sync Now',
+    restoreSheet: 'Restore Sheet',
+    quickSetup: 'Quick Setup / Share Code',
+    updatesTitle: 'Online App Updates',
+    updatesDesc: 'Auto-checks on launch & when online. Locks old version until updated.',
+    checkNow: 'Check Now',
+    testCard: 'Test Update Card',
+    backupTitle: 'Local Data & Backup',
+    exportJson: 'Export JSON',
+    importJson: 'Import JSON',
+    exportCsv: 'Export CSV',
+    loadSample: 'Load Sample Data',
+    clearAll: 'Clear All Data',
+    navHome: 'Home',
+    navBill: 'Bill',
+    navSettings: 'Settings',
+    addMoneyTitle: 'Add Money / Budget',
+    saveMoneyBtn: 'Save Money',
+    editEntryTitle: 'Edit Entry',
+    delete: 'Delete',
+    saveChanges: 'Save',
+    notePlaceholder: 'Note (Bus, Tea, Snacks...)',
+    searchPlaceholder: 'Search note or amount...',
+    emptyToday: 'No entries today yet.',
+    emptyBill: 'No matching entries for this month.',
+    cfLabel: 'Includes carry-forward:',
+    expenseDefault: 'Expense',
+    incomeDefault: 'Money Added'
+  },
+  hi: {
+    remainingLabel: 'बचे हुए पैसे',
+    addMoneyBtn: '+ पैसे जोड़ें',
+    cash: 'कैश',
+    upi: 'UPI',
+    walletHealth: 'बचा हुआ बैलेंस',
+    today: 'आज',
+    thisMonth: 'इस महीने',
+    clear: 'साफ़',
+    addExpenseBtn: '+ खर्च जोड़ें',
+    todayEntries: 'आज की एंट्री',
+    calendar: 'कैलेंडर',
+    chart: 'चार्ट',
+    daily: 'दैनिक',
+    monthly: 'मासिक',
+    compare: 'तुलना',
+    added: 'जोड़े',
+    spent: 'खर्च',
+    left: 'बचे',
+    all: 'सभी',
+    add: 'जोड़ें',
+    reset: 'रीसेट',
+    displayPrefs: 'डिस्प्ले और सेटिंग्स',
+    numberSize: 'नंबर का साइज',
+    numberSizeDesc: 'बैलेंस और एंट्री नंबर बड़े-छोटे करें',
+    carryForward: 'मासिक कैरी-फॉरवर्ड',
+    carryForwardDesc: 'बचे पैसे अगले महीने में जोड़ें',
+    remindersTitle: 'स्मार्ट ऑफलाइन रिमाइंडर',
+    nightNudge: 'रात का रिमाइंडर',
+    nightNudgeDesc: 'दिन का खर्च लिखने की याद दिलाए',
+    reminderTime: 'रिमाइंडर का समय',
+    smartSkip: 'स्मार्ट स्किप',
+    smartSkipDesc: 'आज एंट्री हो गई तो रिमाइंडर न आए',
+    lowBalAlert: 'कम बैलेंस अलर्ट (₹)',
+    lowBalDesc: 'लिमिट से कम पैसे बचने पर चेतावनी',
+    newMonthNudge: 'नए महीने का रिमाइंडर',
+    newMonthDesc: 'हर महीने की 1 तारीख को बजट याद दिलाए',
+    syncTitle: 'गूगल शीट ऑटो-सिंक',
+    syncDesc: 'अपना Apps Script URL डालें (प्राइवेसी के लिए खाली रखा गया है)।',
+    saveSync: 'सेव और सिंक',
+    restoreSheet: 'शीट से वापस लाएं',
+    quickSetup: 'क्विक सेटअप / शेयर कोड',
+    updatesTitle: 'ऑनलाइन ऐप अपडेट',
+    updatesDesc: 'ऐप खुलते ही अपडेट चेक होगा। बिना अपडेट पुराना वर्जन लॉक रहेगा।',
+    checkNow: 'अभी चेक करें',
+    testCard: 'अपडेट कार्ड टेस्ट',
+    backupTitle: 'लोकल डेटा और बैकअप',
+    exportJson: 'JSON सेव करें',
+    importJson: 'JSON लाएं',
+    exportCsv: 'CSV एक्सपोर्ट',
+    loadSample: 'सैंपल डेटा डालें',
+    clearAll: 'सारा डेटा मिटाएं',
+    navHome: 'होम',
+    navBill: 'हिसाब',
+    navSettings: 'सेटिंग्स',
+    addMoneyTitle: 'पैसे / बजट जोड़ें',
+    saveMoneyBtn: 'पैसे सेव करें',
+    editEntryTitle: 'एंट्री बदलें',
+    delete: 'हटाएं',
+    saveChanges: 'सेव करें',
+    notePlaceholder: 'नोट (बस, चाय, नाश्ता...)',
+    searchPlaceholder: 'नोट या रकम खोजें...',
+    emptyToday: 'आज अभी कोई एंट्री नहीं है।',
+    emptyBill: 'इस महीने के लिए कोई एंट्री नहीं मिली।',
+    cfLabel: 'पिछले महीने से बचे:',
+    expenseDefault: 'खर्च',
+    incomeDefault: 'पैसे जोड़े'
+  }
+};
+
+/* Global State */
+let transactions = [];
+let prefs = {
+  lang: 'en',
+  theme: 'dark',
+  numSize: 'normal',
+  carryForward: true,
+  nightEnabled: true,
+  nightTime: '21:30',
+  smartSkip: true,
+  lowBalEnabled: true,
+  lowBalLimit: 200,
+  newMonthEnabled: true,
+  syncUrl: '',
+  updateUrl: DEFAULT_UPDATE_URL,
+  lastSyncedAt: '',
+  pendingSync: 0
+};
+
+let currentTab = 0;
+let expMode = 'cash';
+let incMode = 'cash';
+let editMode = 'cash';
+let editingId = null;
+
+let billYear = new Date().getFullYear();
+let billMonth = new Date().getMonth(); // 0..11
+let billView = 'calendar'; // 'calendar' | 'chart'
+let selectedCalDate = null; // 'YYYY-MM-DD'
+let billFilter = 'all'; // 'all' | 'cash' | 'upi' | 'add'
+let billSearch = '';
+
+let chartMode = 'daily'; // 'daily' | 'monthly'
+let compareMode = false;
+let chartSelectedA = null;
+let chartSelectedB = null;
+
+let splashTimer = null;
+let toastTimer = null;
+let lastUndo = null;
+let clearConfirmStep = 0;
+let restoreConfirmStep = 0;
+let activeUpdatePayload = null;
+let isTestUpdatePreview = false;
+
+/* Helpers */
+function roundMoney(n) {
+  return Math.round((Number(n) || 0) * 100) / 100;
+}
+
+function fmtINR(n) {
+  const num = roundMoney(n);
+  const neg = num < 0;
+  const abs = Math.abs(num);
+  const formatted = Number.isInteger(abs)
+    ? abs.toLocaleString('en-IN')
+    : abs.toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+  return (neg ? '-₹' : '₹') + formatted;
+}
+
+function fmtCompact(n) {
+  const abs = Math.abs(Number(n) || 0);
+  if (abs >= 1000) return (abs / 1000).toFixed(abs >= 10000 ? 0 : 1).replace(/\.0$/, '') + 'k';
+  return '₹' + Math.round(abs);
+}
+
+function pad2(v) { return String(v).padStart(2, '0'); }
+
+function getLocalDateStr(d = new Date()) {
+  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+}
+
+function parseLocalDate(str) {
+  const parts = String(str || '').split('-').map(Number);
+  return new Date(parts[0] || 2026, (parts[1] || 1) - 1, parts[2] || 1);
+}
+
+function getLocalTimeStr(d = new Date()) {
+  let h = d.getHours();
+  const m = pad2(d.getMinutes());
+  const ampm = h >= 12 ? 'PM' : 'AM';
+  h = h % 12 || 12;
+  return `${pad2(h)}:${m} ${ampm}`;
+}
+
+function t(key) {
+  return (I18N[prefs.lang] && I18N[prefs.lang][key]) || I18N.en[key] || key;
+}
+
+function escHtml(s) {
+  return String(s || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function monthKey(y, m) {
+  return `${y}-${pad2(m + 1)}`;
+}
+
+/* Persistence */
+function loadState() {
+  try {
+    const rawP = SafeStorage.get(KEY_PREFS);
+    if (rawP) {
+      const parsed = JSON.parse(rawP);
+      prefs = Object.assign({}, prefs, parsed);
+      if (!prefs.updateUrl) prefs.updateUrl = DEFAULT_UPDATE_URL;
+    }
+  } catch (_) {}
+
+  try {
+    const rawT = SafeStorage.get(KEY_TX);
+    if (rawT) {
+      const parsed = JSON.parse(rawT);
+      if (Array.isArray(parsed)) transactions = parsed;
+    }
+  } catch (_) {}
+
+  if (!SafeStorage.get(KEY_SEEDED) && transactions.length === 0) {
+    transactions = buildSampleData();
+    SafeStorage.set(KEY_SEEDED, '1');
+    saveTransactions(false);
+  }
+}
+
+function savePrefs() {
+  SafeStorage.set(KEY_PREFS, JSON.stringify(prefs));
+}
+
+function saveTransactions(triggerSync = true) {
+  SafeStorage.set(KEY_TX, JSON.stringify(transactions));
+  if (triggerSync && prefs.syncUrl) {
+    prefs.pendingSync = (prefs.pendingSync || 0) + 1;
+    savePrefs();
+    updateSyncStatusUI();
+    if (navigator.onLine) syncToGoogleSheet(true);
+  }
+}
+
+function buildSampleData() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = now.getMonth();
+  const todayStr = getLocalDateStr(now);
+  const todayDay = now.getDate();
+
+  const list = [];
+  let seq = 1;
+  function mk(year, month, day, time, type, mode, note, amount) {
+    const maxDay = new Date(year, month + 1, 0).getDate();
+    const safeDay = Math.min(Math.max(1, day), maxDay);
+    list.push({
+      id: 'tx_' + Date.now() + '_' + (seq++),
+      date: `${year}-${pad2(month + 1)}-${pad2(safeDay)}`,
+      time,
+      type,
+      mode,
+      note,
+      amount: roundMoney(amount)
+    });
+  }
+
+  // 4 prior months for Monthly Chart + Carry-Forward (+₹350 into current month)
+  const pastSpends = [
+    { off: -4, inc: 2500, sp: 2420 },
+    { off: -3, inc: 2800, sp: 2710 },
+    { off: -2, inc: 3000, sp: 2920 },
+    { off: -1, inc: 3200, sp: 3100 }
+  ];
+  pastSpends.forEach(p => {
+    const d = new Date(y, m + p.off, 1);
+    mk(d.getFullYear(), d.getMonth(), 1, '09:00 AM', 'income', 'upi', 'Monthly Budget', p.inc);
+    mk(d.getFullYear(), d.getMonth(), 5, '10:30 AM', 'expense', 'cash', 'Bus & travel pass', Math.round(p.sp * 0.35));
+    mk(d.getFullYear(), d.getMonth(), 14, '01:15 PM', 'expense', 'upi', 'Food & canteen', Math.round(p.sp * 0.4));
+    mk(d.getFullYear(), d.getMonth(), 22, '06:00 PM', 'expense', 'cash', 'Books & personal', p.sp - Math.round(p.sp * 0.35) - Math.round(p.sp * 0.4));
+  });
+
+  // Current month entries
+  mk(y, m, 1, '09:10 AM', 'income', 'upi', 'Monthly Budget', 3000);
+  if (todayDay > 2) mk(y, m, 2, '08:40 AM', 'expense', 'cash', 'Bus ticket', 34);
+  if (todayDay > 4) mk(y, m, 4, '04:20 PM', 'expense', 'cash', 'Chai & snacks', 45);
+  if (todayDay > 6) mk(y, m, 6, '01:10 PM', 'expense', 'upi', 'Notebook & pens', 180);
+  if (todayDay > 9) mk(y, m, 9, '07:45 PM', 'expense', 'upi', 'Mobile recharge', 299);
+  if (todayDay > 12) mk(y, m, 12, '12:30 PM', 'expense', 'cash', 'Lunch', 110);
+  if (todayDay > 15) mk(y, m, 15, '05:15 PM', 'expense', 'upi', 'Cold coffee', 90);
+  if (todayDay > 18) mk(y, m, 18, '09:05 AM', 'expense', 'cash', 'Bus ticket', 34);
+  if (todayDay > 21) mk(y, m, 21, '06:10 PM', 'expense', 'upi', 'Photocopy & prints', 160);
+  if (todayDay > 24) mk(y, m, 24, '11:00 AM', 'expense', 'cash', 'Fruit juice', 30);
+  if (todayDay > 26) mk(y, m, 26, '04:40 PM', 'expense', 'cash', 'Auto fare', 60);
+  if (todayDay > 28) {
+    mk(y, m, 28, '03:20 PM', 'income', 'upi', 'Extra Cash-in', 500);
+    mk(y, m, 28, '07:30 PM', 'expense', 'cash', 'Snacks with friends', 110);
+  } else {
+    mk(y, m, 1, '03:20 PM', 'income', 'cash', 'Pocket cash', 500);
+  }
+
+  // 3 Entries for Today
+  list.push({ id: 'tx_today_1', date: todayStr, time: '08:45 AM', type: 'expense', mode: 'cash', note: 'Bus ticket', amount: 30 });
+  list.push({ id: 'tx_today_2', date: todayStr, time: '11:20 AM', type: 'expense', mode: 'cash', note: 'Chai & snacks', amount: 40 });
+  list.push({ id: 'tx_today_3', date: todayStr, time: '01:35 PM', type: 'expense', mode: 'upi', note: 'Lunch', amount: 120 });
+
+  return list;
+}
+
+/* Financial Math */
+function getMonthSummary(y, m) {
+  const targetStart = `${y}-${pad2(m + 1)}-01`;
+  const targetPrefix = monthKey(y, m);
+
+  let cfCash = 0, cfUpi = 0;
+  let incCash = 0, incUpi = 0;
+  let expCash = 0, expUpi = 0;
+
+  transactions.forEach(tx => {
+    const amt = roundMoney(tx.amount);
+    if (tx.date < targetStart) {
+      if (tx.type === 'income') {
+        if (tx.mode === 'upi') cfUpi += amt; else cfCash += amt;
+      } else {
+        if (tx.mode === 'upi') cfUpi -= amt; else cfCash -= amt;
+      }
+    } else if (tx.date.startsWith(targetPrefix)) {
+      if (tx.type === 'income') {
+        if (tx.mode === 'upi') incUpi += amt; else incCash += amt;
+      } else {
+        if (tx.mode === 'upi') expUpi += amt; else expCash += amt;
+      }
+    }
+  });
+
+  const carryCash = prefs.carryForward ? roundMoney(cfCash) : 0;
+  const carryUpi = prefs.carryForward ? roundMoney(cfUpi) : 0;
+  const carryTotal = roundMoney(carryCash + carryUpi);
+
+  const added = roundMoney(incCash + incUpi);
+  const spent = roundMoney(expCash + expUpi);
+  const totalAvailable = roundMoney(carryTotal + added);
+  const leftCash = roundMoney(carryCash + incCash - expCash);
+  const leftUpi = roundMoney(carryUpi + incUpi - expUpi);
+  const left = roundMoney(leftCash + leftUpi);
+
+  return { carryTotal, added, spent, totalAvailable, left, leftCash, leftUpi, expCash: roundMoney(expCash), expUpi: roundMoney(expUpi) };
+}
+
+/* Rendering */
+function applyPreferences() {
+  document.body.classList.toggle('light', prefs.theme === 'light');
+  document.body.classList.remove('size-large', 'size-xl');
+  if (prefs.numSize === 'large') document.body.classList.add('size-large');
+  if (prefs.numSize === 'xl') document.body.classList.add('size-xl');
+
+  document.getElementById('langBtn').textContent = prefs.lang === 'hi' ? 'हि' : 'EN';
+  document.getElementById('themeBtn').textContent = prefs.theme === 'light' ? '☀' : '☾';
+
+  document.getElementById('szNormal').classList.toggle('active', prefs.numSize === 'normal');
+  document.getElementById('szLarge').classList.toggle('active', prefs.numSize === 'large');
+  document.getElementById('szXl').classList.toggle('active', prefs.numSize === 'xl');
+
+  document.getElementById('carryForwardToggle').checked = !!prefs.carryForward;
+  document.getElementById('nightNudgeToggle').checked = !!prefs.nightEnabled;
+  document.getElementById('nightNudgeTime').value = prefs.nightTime || '21:30';
+  document.getElementById('smartSkipToggle').checked = !!prefs.smartSkip;
+  document.getElementById('lowBalToggle').checked = !!prefs.lowBalEnabled;
+  document.getElementById('lowBalLimitInput').value = prefs.lowBalLimit ?? 200;
+  document.getElementById('newMonthToggle').checked = !!prefs.newMonthEnabled;
+  document.getElementById('syncUrlInput').value = prefs.syncUrl || '';
+  document.getElementById('updateUrlInput').value = prefs.updateUrl || DEFAULT_UPDATE_URL;
+
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (key) el.textContent = t(key);
+  });
+  document.getElementById('expNote').placeholder = t('notePlaceholder');
+  document.getElementById('billSearchInput').placeholder = t('searchPlaceholder');
+
+  const now = new Date();
+  const months = prefs.lang === 'hi' ? MONTHS_HI : MONTHS_EN;
+  document.getElementById('headerDate').textContent = `${now.getDate()} ${months[now.getMonth()]}`;
+
+  updateSyncStatusUI();
+}
+
+function renderAll() {
+  applyPreferences();
+  renderHome();
+  renderBill();
+}
+
+function renderHome() {
+  const now = new Date();
+  const todayStr = getLocalDateStr(now);
+  const sum = getMonthSummary(now.getFullYear(), now.getMonth());
+
+  const balEl = document.getElementById('heroBalance');
+  balEl.textContent = fmtINR(sum.left);
+  balEl.classList.toggle('negative', sum.left < 0);
+
+  document.getElementById('heroCash').textContent = fmtINR(sum.leftCash);
+  document.getElementById('heroUpi').textContent = fmtINR(sum.leftUpi);
+
+  let pct = 0;
+  if (sum.totalAvailable > 0) {
+    pct = Math.max(0, Math.min(100, Math.round((sum.left / sum.totalAvailable) * 100)));
+  } else if (sum.left > 0) {
+    pct = 100;
+  }
+  document.getElementById('heroPct').textContent = pct + '%';
+  const bar = document.getElementById('heroBar');
+  bar.style.width = pct + '%';
+  bar.style.background = pct <= 20 ? 'var(--red)' : pct <= 45 ? 'var(--amber)' : 'var(--accent)';
+
+  // Low balance banner
+  const lowBanner = document.getElementById('lowBalBanner');
+  if (prefs.lowBalEnabled && sum.left <= (Number(prefs.lowBalLimit) || 0)) {
+    lowBanner.classList.add('show');
+    document.getElementById('lowBalText').textContent = prefs.lang === 'hi'
+      ? `कम बैलेंस: सिर्फ ${fmtINR(sum.left)} बचे हैं`
+      : `Low balance: only ${fmtINR(sum.left)} left`;
+  } else {
+    lowBanner.classList.remove('show');
+  }
+
+  // Today entries & totals
+  const todayTxs = transactions
+    .filter(tx => tx.date === todayStr)
+    .slice()
+    .reverse();
+
+  const todaySpent = roundMoney(
+    todayTxs.filter(tx => tx.type === 'expense').reduce((a, b) => a + b.amount, 0)
+  );
+  document.getElementById('homeTodaySpend').textContent = fmtINR(todaySpent);
+  document.getElementById('homeMonthSpend').textContent = fmtINR(sum.spent);
+  document.getElementById('todayCount').textContent = String(todayTxs.length);
+
+  // Recent quick-fill pills (up to 3 unique recent expenses)
+  const pillsWrap = document.getElementById('recentPills');
+  const seen = new Set();
+  const recent = [];
+  for (let i = transactions.length - 1; i >= 0 && recent.length < 3; i--) {
+    const tx = transactions[i];
+    if (tx.type !== 'expense') continue;
+    const label = (tx.note || '').trim();
+    if (!label) continue;
+    const key = `${tx.amount}|${label.toLowerCase()}`;
+    if (!seen.has(key)) {
+      seen.add(key);
+      recent.push(tx);
+    }
+  }
+  pillsWrap.innerHTML = recent.map((tx, idx) =>
+    `<button class="recent-pill num" onclick="quickFillRecent(${idx})">₹${tx.amount} ${escHtml(tx.note)}</button>`
+  ).join('');
+  pillsWrap._items = recent;
+
+  const listEl = document.getElementById('todayList');
+  if (!todayTxs.length) {
+    listEl.innerHTML = `<div class="empty-state">${t('emptyToday')}</div>`;
+  } else {
+    listEl.innerHTML = todayTxs.map(renderTxRow).join('');
+  }
+}
+
+function renderTxRow(tx) {
+  const isInc = tx.type === 'income';
+  const note = tx.note || (isInc ? t('incomeDefault') : t('expenseDefault'));
+  const modeLabel = tx.mode === 'upi' ? t('upi') : t('cash');
+  const amtText = (isInc ? '+' : '') + fmtINR(tx.amount);
+  return `
+    <div class="tx-item" onclick="openEditModal('${tx.id}')">
+      <div class="tx-left">
+        <div class="tx-note">${escHtml(note)}</div>
+        <div class="tx-meta">
+          <span>${escHtml(tx.time || '')}</span>
+          <span class="badge ${tx.mode === 'upi' ? 'upi' : 'cash'}">${modeLabel}</span>
+        </div>
+      </div>
+      <div class="tx-right">
+        <div class="tx-amount num ${isInc ? 'income' : ''}">${amtText}</div>
+        <button class="del-btn" aria-label="Delete" onclick="event.stopPropagation(); deleteTx('${tx.id}')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+            <path d="M10 11v6M14 11v6"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function renderBill() {
+  const months = prefs.lang === 'hi' ? MONTHS_HI : MONTHS_EN;
+  document.getElementById('billMonthLabel').textContent = `${months[billMonth]} ${billYear}`;
+
+  document.getElementById('viewCalBtn').classList.toggle('active', billView === 'calendar');
+  document.getElementById('viewChartBtn').classList.toggle('active', billView === 'chart');
+  document.getElementById('calendarPane').style.display = billView === 'calendar' ? 'block' : 'none';
+  document.getElementById('chartPane').style.display = billView === 'chart' ? 'block' : 'none';
+
+  const sum = getMonthSummary(billYear, billMonth);
+  document.getElementById('billAdded').textContent = fmtINR(sum.added);
+  document.getElementById('billSpent').textContent = fmtINR(sum.spent);
+  const leftEl = document.getElementById('billLeft');
+  leftEl.textContent = fmtINR(sum.left);
+  leftEl.classList.toggle('red', sum.left < 0);
+
+  const cfEl = document.getElementById('billCarryNote');
+  if (prefs.carryForward && sum.carryTotal !== 0) {
+    cfEl.textContent = `${t('cfLabel')} ${sum.carryTotal > 0 ? '+' : ''}${fmtINR(sum.carryTotal)}`;
+    cfEl.style.display = 'block';
+  } else {
+    cfEl.style.display = 'none';
+  }
+
+  if (billView === 'calendar') renderCalendar();
+  else renderChart();
+
+  renderBillList();
+}
+
+function renderCalendar() {
+  const wds = prefs.lang === 'hi' ? WD_HI : WD_EN;
+  document.getElementById('calWeekdays').innerHTML = wds.map(w => `<div class="cal-wd">${w}</div>`).join('');
+
+  const prefix = monthKey(billYear, billMonth);
+  const daysInMonth = new Date(billYear, billMonth + 1, 0).getDate();
+  const firstDow = new Date(billYear, billMonth, 1).getDay();
+  const todayStr = getLocalDateStr();
+
+  const dailyMap = {};
+  let maxDaySpend = 0;
+  transactions.forEach(tx => {
+    if (tx.type === 'expense' && tx.date.startsWith(prefix)) {
+      dailyMap[tx.date] = roundMoney((dailyMap[tx.date] || 0) + tx.amount);
+      if (dailyMap[tx.date] > maxDaySpend) maxDaySpend = dailyMap[tx.date];
+    }
+  });
+
+  let html = '';
+  for (let i = 0; i < firstDow; i++) html += `<div class="cal-cell empty"></div>`;
+
+  for (let d = 1; d <= daysInMonth; d++) {
+    const ds = `${prefix}-${pad2(d)}`;
+    const spend = dailyMap[ds] || 0;
+    let cls = 'cal-cell';
+    if (spend > 0 && maxDaySpend > 0) {
+      const ratio = spend / maxDaySpend;
+      cls += ratio > 0.66 ? ' has-spend-3' : ratio > 0.33 ? ' has-spend-2' : ' has-spend-1';
+    }
+    if (ds === todayStr) cls += ' today';
+    if (ds === selectedCalDate) cls += ' selected';
+    html += `
+      <div class="${cls}" onclick="toggleCalendarDate('${ds}')">
+        <div class="cal-day num">${d}</div>
+        ${spend > 0 ? `<div class="cal-amt num">${fmtCompact(spend)}</div>` : ''}
+      </div>
+    `;
+  }
+  document.getElementById('calGrid').innerHTML = html;
+
+  const chip = document.getElementById('calDateChip');
+  if (selectedCalDate && selectedCalDate.startsWith(prefix)) {
+    const dt = parseLocalDate(selectedCalDate);
+    const months = prefs.lang === 'hi' ? MONTHS_HI : MONTHS_EN;
+    document.getElementById('calDateChipText').textContent =
+      (prefs.lang === 'hi' ? 'दिख रहा है: ' : 'Showing: ') + `${dt.getDate()} ${months[dt.getMonth()]}`;
+    chip.classList.add('show');
+  } else {
+    chip.classList.remove('show');
+  }
+}
+
+function renderChart() {
+  document.getElementById('chartDailyBtn').classList.toggle('active', chartMode === 'daily');
+  document.getElementById('chartMonthlyBtn').classList.toggle('active', chartMode === 'monthly');
+  document.getElementById('compareToggleBtn').classList.toggle('active', compareMode);
+
+  const months = prefs.lang === 'hi' ? MONTHS_HI : MONTHS_EN;
+  let bars = [];
+
+  if (chartMode === 'daily') {
+    const prefix = monthKey(billYear, billMonth);
+    const daysInMonth = new Date(billYear, billMonth + 1, 0).getDate();
+    for (let d = 1; d <= daysInMonth; d++) {
+      const ds = `${prefix}-${pad2(d)}`;
+      let cash = 0, upi = 0;
+      transactions.forEach(tx => {
+        if (tx.type === 'expense' && tx.date === ds) {
+          if (tx.mode === 'upi') upi += tx.amount; else cash += tx.amount;
+        }
+      });
+      bars.push({
+        key: ds,
+        shortLabel: (d === 1 || d % 5 === 0 || d === daysInMonth) ? String(d) : '',
+        fullLabel: `${d} ${months[billMonth]}`,
+        cash: roundMoney(cash),
+        upi: roundMoney(upi),
+        total: roundMoney(cash + upi)
+      });
+    }
+  } else {
+    for (let off = -5; off <= 0; off++) {
+      const dt = new Date(billYear, billMonth + off, 1);
+      const y = dt.getFullYear(), m = dt.getMonth();
+      const prefix = monthKey(y, m);
+      let cash = 0, upi = 0;
+      transactions.forEach(tx => {
+        if (tx.type === 'expense' && tx.date.startsWith(prefix)) {
+          if (tx.mode === 'upi') upi += tx.amount; else cash += tx.amount;
+        }
+      });
+      bars.push({
+        key: prefix,
+        shortLabel: months[m],
+        fullLabel: `${months[m]} ${y}`,
+        cash: roundMoney(cash),
+        upi: roundMoney(upi),
+        total: roundMoney(cash + upi)
+      });
+    }
+  }
+
+  // Ensure default selection exists
+  if (!bars.some(b => b.key === chartSelectedA)) {
+    const nonZero = bars.filter(b => b.total > 0);
+    chartSelectedA = nonZero.length ? nonZero[nonZero.length - 1].key : (bars[bars.length - 1]?.key || null);
+  }
+  if (compareMode && (!chartSelectedB || !bars.some(b => b.key === chartSelectedB) || chartSelectedB === chartSelectedA)) {
+    const others = bars.filter(b => b.key !== chartSelectedA && b.total > 0);
+    chartSelectedB = others.length ? others[others.length - 1].key : null;
+  }
+
+  const maxVal = Math.max(10, ...bars.map(b => b.total));
+  const svgW = 320;
+  const svgH = 118;
+  const padB = 18;
+  const plotH = svgH - padB - 6;
+  const step = svgW / bars.length;
+  const barW = Math.max(4, Math.min(26, step * 0.66));
+
+  let rects = '';
+  bars.forEach((b, i) => {
+    const h = b.total > 0 ? Math.max(4, (b.total / maxVal) * plotH) : 2;
+    const x = i * step + (step - barW) / 2;
+    const y = svgH - padB - h;
+
+    let fill = b.total > 0 ? 'rgba(16,185,129,0.45)' : 'rgba(142,154,168,0.18)';
+    if (b.key === chartSelectedA) fill = '#10B981';
+    else if (compareMode && b.key === chartSelectedB) fill = '#3B82F6';
+
+    rects += `
+      <g class="chart-bar-hit" onclick="selectChartBar('${b.key}')" style="cursor:pointer;">
+        <rect x="${i * step}" y="0" width="${step}" height="${svgH}" fill="transparent"></rect>
+        <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="${fill}"></rect>
+        ${b.shortLabel ? `<text x="${(i * step + step / 2).toFixed(1)}" y="${svgH - 4}" text-anchor="middle" fill="#8E9AA8" font-size="9">${b.shortLabel}</text>` : ''}
+      </g>
+    `;
+  });
+
+  document.getElementById('chartSvgWrap').innerHTML =
+    `<svg viewBox="0 0 ${svgW} ${svgH}" width="100%" height="100%" preserveAspectRatio="none">${rects}</svg>`;
+
+  const barA = bars.find(b => b.key === chartSelectedA);
+  const barB = bars.find(b => b.key === chartSelectedB);
+  const readout = document.getElementById('chartReadout');
+
+  if (compareMode) {
+    if (barA && barB) {
+      const diff = roundMoney(barB.total - barA.total);
+      const pct = barA.total > 0 ? Math.round((diff / barA.total) * 100) : (barB.total > 0 ? 100 : 0);
+      const color = diff > 0 ? 'var(--red)' : diff < 0 ? 'var(--accent)' : 'var(--muted)';
+      const sign = diff > 0 ? '+' : '';
+      readout.innerHTML = `
+        <span><strong style="color:var(--accent)">${barA.fullLabel}</strong>: ${fmtINR(barA.total)} vs <strong style="color:var(--blue)">${barB.fullLabel}</strong>: ${fmtINR(barB.total)}</span>
+        <strong style="color:${color}">${sign}${fmtINR(diff)} (${sign}${pct}%)</strong>
+      `;
+    } else {
+      readout.textContent = prefs.lang === 'hi'
+        ? 'तुलना के लिए किन्हीं 2 बार पर टैप करें'
+        : 'Tap any 2 bars to compare side-by-side';
+    }
+  } else if (barA) {
+    readout.innerHTML = `
+      <strong>${barA.fullLabel} • ${fmtINR(barA.total)}</strong>
+      <span style="color:var(--muted)">${t('cash')} ${fmtINR(barA.cash)} / ${t('upi')} ${fmtINR(barA.upi)}</span>
+    `;
+  } else {
+    readout.textContent = '--';
+  }
+
+  const totalCash = roundMoney(bars.reduce((s, b) => s + b.cash, 0));
+  const totalUpi = roundMoney(bars.reduce((s, b) => s + b.upi, 0));
+  const grand = roundMoney(totalCash + totalUpi);
+  document.getElementById('chartSplitFoot').innerHTML = `
+    <span>${t('cash')}: <strong>${fmtINR(totalCash)}</strong></span>
+    <span>${t('upi')}: <strong>${fmtINR(totalUpi)}</strong></span>
+    <span>Total: <strong>${fmtINR(grand)}</strong></span>
+  `;
+}
+
+function renderBillList() {
+  const prefix = monthKey(billYear, billMonth);
+  let filtered = transactions.filter(tx => tx.date.startsWith(prefix));
+
+  if (selectedCalDate && selectedCalDate.startsWith(prefix)) {
+    filtered = filtered.filter(tx => tx.date === selectedCalDate);
+  }
+  if (billFilter === 'cash') filtered = filtered.filter(tx => tx.type === 'expense' && tx.mode === 'cash');
+  else if (billFilter === 'upi') filtered = filtered.filter(tx => tx.type === 'expense' && tx.mode === 'upi');
+  else if (billFilter === 'add') filtered = filtered.filter(tx => tx.type === 'income');
+
+  const q = billSearch.trim().toLowerCase();
+  if (q) {
+    filtered = filtered.filter(tx => {
+      const noteMatch = (tx.note || '').toLowerCase().includes(q);
+      const amtStr = String(tx.amount);
+      const amtMatch = amtStr === q || amtStr.includes(q);
+      return noteMatch || amtMatch;
+    });
+  }
+
+  // Update Filter Pills & Status
+  ['All','Cash','Upi','Add'].forEach(k => {
+    document.getElementById('flt' + k).classList.toggle('active', billFilter === k.toLowerCase());
+  });
+  document.getElementById('searchClearBtn').style.display = q ? 'inline-block' : 'none';
+
+  const statusRow = document.getElementById('filterStatusRow');
+  const isFiltered = billFilter !== 'all' || !!q || !!selectedCalDate;
+  if (isFiltered) {
+    const matchTotal = roundMoney(filtered.reduce((a, b) => a + b.amount, 0));
+    document.getElementById('filterStatusText').textContent =
+      `${filtered.length} ${prefs.lang === 'hi' ? 'एंट्री' : 'matches'} • ${fmtINR(matchTotal)}`;
+    statusRow.classList.add('show');
+  } else {
+    statusRow.classList.remove('show');
+  }
+
+  const listEl = document.getElementById('billList');
+  if (!filtered.length) {
+    listEl.innerHTML = `<div class="empty-state">${t('emptyBill')}</div>`;
+    return;
+  }
+
+  // Group by date descending
+  const groups = {};
+  filtered.forEach(tx => {
+    if (!groups[tx.date]) groups[tx.date] = [];
+    groups[tx.date].push(tx);
+  });
+
+  const sortedDates = Object.keys(groups).sort((a, b) => b.localeCompare(a));
+  const days = prefs.lang === 'hi' ? DAYS_HI : DAYS_EN;
+  const months = prefs.lang === 'hi' ? MONTHS_HI : MONTHS_EN;
+
+  listEl.innerHTML = sortedDates.map(ds => {
+    const dt = parseLocalDate(ds);
+    const items = groups[ds].slice().reverse();
+    const daySpend = roundMoney(items.filter(x => x.type === 'expense').reduce((a, b) => a + b.amount, 0));
+    const headLabel = `${days[dt.getDay()]}, ${dt.getDate()} ${months[dt.getMonth()]}`;
+    return `
+      <div class="day-group-head">
+        <span>${headLabel}</span>
+        <span class="day-group-total num">${daySpend > 0 ? '-' + fmtINR(daySpend) : ''}</span>
+      </div>
+      ${items.map(renderTxRow).join('')}
+    `;
+  }).join('');
+}
+
+/* Entry Actions */
+function setExpMode(m) {
+  expMode = m;
+  document.getElementById('expModeCash').classList.toggle('active', m === 'cash');
+  document.getElementById('expModeUpi').classList.toggle('active', m === 'upi');
+}
+
+function setIncMode(m) {
+  incMode = m;
+  document.getElementById('incModeCash').classList.toggle('active', m === 'cash');
+  document.getElementById('incModeUpi').classList.toggle('active', m === 'upi');
+}
+
+function setEditMode(m) {
+  editMode = m;
+  document.getElementById('editModeCash').classList.toggle('active', m === 'cash');
+  document.getElementById('editModeUpi').classList.toggle('active', m === 'upi');
+}
+
+function clearExpInput() {
+  document.getElementById('expAmount').value = '';
+  document.getElementById('expNote').value = '';
+}
+
+function quickFillRecent(idx) {
+  const items = document.getElementById('recentPills')._items || [];
+  const tx = items[idx];
+  if (!tx) return;
+  document.getElementById('expAmount').value = tx.amount;
+  document.getElementById('expNote').value = tx.note;
+  setExpMode(tx.mode);
+}
+
+function addExpense() {
+  const amt = roundMoney(document.getElementById('expAmount').value);
+  if (!(amt > 0)) {
+    showToast(prefs.lang === 'hi' ? 'सही रकम डालें' : 'Enter a valid amount');
+    return;
+  }
+  const note = document.getElementById('expNote').value.trim() || t('expenseDefault');
+  const now = new Date();
+  const tx = {
+    id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+    date: getLocalDateStr(now),
+    time: getLocalTimeStr(now),
+    type: 'expense',
+    mode: expMode,
+    note,
+    amount: amt
+  };
+  transactions.push(tx);
+  saveTransactions(true);
+  clearExpInput();
+  renderAll();
+  lastUndo = { action: 'add', tx };
+  showToast(`${fmtINR(amt)} ${prefs.lang === 'hi' ? 'जोड़ा गया' : 'added'}`, true);
+}
+
+function openAddMoneyModal() {
+  document.getElementById('incAmount').value = '';
+  document.getElementById('incNote').value = '';
+  setIncMode('cash');
+  document.getElementById('addMoneyModal').classList.add('open');
+  setTimeout(() => document.getElementById('incAmount').focus(), 80);
+}
+
+function closeAddMoneyModal() {
+  document.getElementById('addMoneyModal').classList.remove('open');
+}
+
+function saveAddedMoney() {
+  const amt = roundMoney(document.getElementById('incAmount').value);
+  if (!(amt > 0)) {
+    showToast(prefs.lang === 'hi' ? 'सही रकम डालें' : 'Enter a valid amount');
+    return;
+  }
+  const note = document.getElementById('incNote').value.trim() || t('incomeDefault');
+  const now = new Date();
+  const tx = {
+    id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+    date: getLocalDateStr(now),
+    time: getLocalTimeStr(now),
+    type: 'income',
+    mode: incMode,
+    note,
+    amount: amt
+  };
+  transactions.push(tx);
+  saveTransactions(true);
+  closeAddMoneyModal();
+  renderAll();
+  lastUndo = { action: 'add', tx };
+  showToast(`+${fmtINR(amt)} ${prefs.lang === 'hi' ? 'बैलेंस में जुड़ा' : 'added to balance'}`, true);
+}
+
+function deleteTx(id) {
+  const idx = transactions.findIndex(x => x.id === id);
+  if (idx === -1) return;
+  const removed = transactions.splice(idx, 1)[0];
+  saveTransactions(true);
+  renderAll();
+  lastUndo = { action: 'delete', tx: removed, index: idx };
+  showToast(`${fmtINR(removed.amount)} ${prefs.lang === 'hi' ? 'हटाया गया' : 'deleted'}`, true);
+}
+
+function openEditModal(id) {
+  const tx = transactions.find(x => x.id === id);
+  if (!tx) return;
+  editingId = id;
+  document.getElementById('editAmount').value = tx.amount;
+  document.getElementById('editNote').value = tx.note || '';
+  document.getElementById('editDate').value = tx.date;
+  setEditMode(tx.mode);
+  document.getElementById('editModal').classList.add('open');
+}
+
+function closeEditModal() {
+  editingId = null;
+  document.getElementById('editModal').classList.remove('open');
+}
+
+function saveEditedEntry() {
+  const tx = transactions.find(x => x.id === editingId);
+  if (!tx) return;
+  const amt = roundMoney(document.getElementById('editAmount').value);
+  if (!(amt > 0)) return;
+  tx.amount = amt;
+  tx.note = document.getElementById('editNote').value.trim() || (tx.type === 'income' ? t('incomeDefault') : t('expenseDefault'));
+  tx.mode = editMode;
+  const dt = document.getElementById('editDate').value;
+  if (dt) tx.date = dt;
+  saveTransactions(true);
+  closeEditModal();
+  renderAll();
+  showToast(prefs.lang === 'hi' ? 'एंट्री अपडेट हो गई' : 'Entry updated');
+}
+
+function deleteFromEdit() {
+  const id = editingId;
+  closeEditModal();
+  if (id) deleteTx(id);
+}
+
+function undoLastAction() {
+  if (!lastUndo) return;
+  if (lastUndo.action === 'add') {
+    transactions = transactions.filter(x => x.id !== lastUndo.tx.id);
+  } else if (lastUndo.action === 'delete') {
+    transactions.splice(Math.min(lastUndo.index, transactions.length), 0, lastUndo.tx);
+  }
+  lastUndo = null;
+  saveTransactions(true);
+  renderAll();
+  hideToast();
+}
+
+/* Bill Interactions */
+function changeBillMonth(delta) {
+  const dt = new Date(billYear, billMonth + delta, 1);
+  billYear = dt.getFullYear();
+  billMonth = dt.getMonth();
+  selectedCalDate = null;
+  chartSelectedA = null;
+  chartSelectedB = null;
+  renderBill();
+}
+
+function setBillView(v) {
+  billView = v;
+  renderBill();
+}
+
+function toggleCalendarDate(ds) {
+  selectedCalDate = selectedCalDate === ds ? null : ds;
+  renderBill();
+}
+
+function clearSelectedDate() {
+  selectedCalDate = null;
+  renderBill();
+}
+
+function setChartMode(m) {
+  chartMode = m;
+  chartSelectedA = null;
+  chartSelectedB = null;
+  renderChart();
+}
+
+function toggleCompareMode() {
+  compareMode = !compareMode;
+  if (!compareMode) chartSelectedB = null;
+  renderChart();
+}
+
+function selectChartBar(key) {
+  if (!compareMode) {
+    chartSelectedA = key;
+  } else {
+    if (key === chartSelectedA) return;
+    if (!chartSelectedA) chartSelectedA = key;
+    else if (!chartSelectedB) chartSelectedB = key;
+    else {
+      chartSelectedA = chartSelectedB;
+      chartSelectedB = key;
+    }
+  }
+  renderChart();
+}
+
+function setBillFilter(f) {
+  billFilter = f;
+  renderBillList();
+}
+
+function onBillSearchInput() {
+  billSearch = document.getElementById('billSearchInput').value;
+  renderBillList();
+}
+
+function clearBillSearch() {
+  billSearch = '';
+  document.getElementById('billSearchInput').value = '';
+  renderBillList();
+}
+
+function resetBillFilters() {
+  billFilter = 'all';
+  billSearch = '';
+  selectedCalDate = null;
+  document.getElementById('billSearchInput').value = '';
+  renderBill();
+}
+
+/* Preferences & Settings */
+function toggleLang() {
+  prefs.lang = prefs.lang === 'en' ? 'hi' : 'en';
+  savePrefs();
+  renderAll();
+}
+
+function toggleTheme() {
+  prefs.theme = prefs.theme === 'dark' ? 'light' : 'dark';
+  savePrefs();
+  applyPreferences();
+}
+
+function setNumberSize(sz) {
+  prefs.numSize = sz;
+  savePrefs();
+  applyPreferences();
+}
+
+function toggleCarryForward() {
+  prefs.carryForward = document.getElementById('carryForwardToggle').checked;
+  savePrefs();
+  renderAll();
+}
+
+function saveNotificationSettings() {
+  prefs.nightEnabled = document.getElementById('nightNudgeToggle').checked;
+  prefs.nightTime = document.getElementById('nightNudgeTime').value || '21:30';
+  prefs.smartSkip = document.getElementById('smartSkipToggle').checked;
+  prefs.lowBalEnabled = document.getElementById('lowBalToggle').checked;
+  prefs.lowBalLimit = Math.max(0, Number(document.getElementById('lowBalLimitInput').value) || 0);
+  prefs.newMonthEnabled = document.getElementById('newMonthToggle').checked;
+  savePrefs();
+  renderHome();
+  try {
+    if (window.AndroidBridge && typeof window.AndroidBridge.updateNotifications === 'function') {
+      window.AndroidBridge.updateNotifications(JSON.stringify({
+        nightEnabled: prefs.nightEnabled,
+        nightTime: prefs.nightTime,
+        smartSkip: prefs.smartSkip,
+        lowBalEnabled: prefs.lowBalEnabled,
+        lowBalLimit: prefs.lowBalLimit,
+        newMonthEnabled: prefs.newMonthEnabled
+      }));
+    }
+  } catch (_) {}
+  showToast(prefs.lang === 'hi' ? 'रिमाइंडर सेव हो गए' : 'Reminder settings saved');
+}
+
+/* Google Sheets Sync */
+function updateSyncStatusUI() {
+  const pill = document.getElementById('syncStatusPill');
+  if (!prefs.syncUrl) {
+    pill.textContent = prefs.lang === 'hi' ? 'सेट नहीं' : 'Not set';
+    pill.className = 'status-pill';
+  } else if (prefs.pendingSync > 0) {
+    pill.textContent = `Pending (${prefs.pendingSync})`;
+    pill.className = 'status-pill warn';
+  } else if (prefs.lastSyncedAt) {
+    pill.textContent = `Synced ${prefs.lastSyncedAt}`;
+    pill.className = 'status-pill ok';
+  } else {
+    pill.textContent = 'Ready';
+    pill.className = 'status-pill ok';
+  }
+}
+
+async function saveAndSyncNow() {
+  prefs.syncUrl = document.getElementById('syncUrlInput').value.trim();
+  savePrefs();
+  if (!prefs.syncUrl) {
+    updateSyncStatusUI();
+    showToast('Sync URL cleared');
+    return;
+  }
+  await syncToGoogleSheet(false);
+}
+
+async function syncToGoogleSheet(silent) {
+  if (!prefs.syncUrl || !navigator.onLine) {
+    if (!silent) showToast('Offline — will sync when online');
+    updateSyncStatusUI();
+    return;
+  }
+  try {
+    const res = await fetch(prefs.syncUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'sync', version: APP_VERSION, transactions })
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    prefs.pendingSync = 0;
+    prefs.lastSyncedAt = getLocalTimeStr();
+    savePrefs();
+    updateSyncStatusUI();
+    if (!silent) showToast('Synced to Google Sheet');
+  } catch (_) {
+    updateSyncStatusUI();
+    if (!silent) showToast('Sync failed — check Apps Script URL');
+  }
+}
+
+async function restoreFromSheet() {
+  const url = document.getElementById('syncUrlInput').value.trim() || prefs.syncUrl;
+  if (!url) {
+    showToast('Enter Apps Script URL first');
+    return;
+  }
+  const btn = document.getElementById('restoreSheetBtn');
+  if (restoreConfirmStep === 0) {
+    restoreConfirmStep = 1;
+    btn.textContent = 'Tap again to Confirm';
+    setTimeout(() => {
+      restoreConfirmStep = 0;
+      btn.textContent = t('restoreSheet');
+    }, 3500);
+    return;
+  }
+  restoreConfirmStep = 0;
+  btn.textContent = t('restoreSheet');
+  try {
+    const res = await fetch(url + (url.includes('?') ? '&' : '?') + 'action=restore&t=' + Date.now());
+    const data = await res.json();
+    const arr = Array.isArray(data) ? data : data.transactions;
+    if (!Array.isArray(arr)) throw new Error('Invalid format');
+    transactions = arr;
+    prefs.syncUrl = url;
+    prefs.pendingSync = 0;
+    prefs.lastSyncedAt = getLocalTimeStr();
+    savePrefs();
+    saveTransactions(false);
+    renderAll();
+    showToast(`Restored ${arr.length} entries`);
+  } catch (_) {
+    showToast('Restore failed — check Sheet script');
+  }
+}
+
+/* Quick Setup Code */
+function openSetupCodeModal() {
+  const payload = { syncUrl: prefs.syncUrl || '', updateUrl: prefs.updateUrl || DEFAULT_UPDATE_URL };
+  document.getElementById('setupCodeBox').value = 'JBC1:' + btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+  document.getElementById('setupCodeModal').classList.add('open');
+}
+function closeSetupCodeModal() {
+  document.getElementById('setupCodeModal').classList.remove('open');
+}
+function copySetupCode() {
+  const box = document.getElementById('setupCodeBox');
+  box.select();
+  try {
+    if (navigator.clipboard) navigator.clipboard.writeText(box.value);
+    else document.execCommand('copy');
+    showToast('Setup code copied');
+  } catch (_) {
+    showToast('Select & copy manually');
+  }
+}
+function importSetupCode() {
+  const raw = document.getElementById('setupCodeBox').value.trim();
+  try {
+    const clean = raw.startsWith('JBC1:') ? raw.slice(5) : raw;
+    const obj = JSON.parse(decodeURIComponent(escape(atob(clean))));
+    if (typeof obj.syncUrl === 'string') prefs.syncUrl = obj.syncUrl;
+    if (typeof obj.updateUrl === 'string' && obj.updateUrl) prefs.updateUrl = obj.updateUrl;
+    savePrefs();
+    applyPreferences();
+    closeSetupCodeModal();
+    showToast('Setup code imported');
+  } catch (_) {
+    showToast('Invalid setup code');
+  }
+}
+
+/* Mandatory Force-Update Engine */
+function isNewerVersion(remote, local) {
+  const r = String(remote || '').replace(/^v/i, '').split('.').map(n => parseInt(n, 10) || 0);
+  const l = String(local || '').replace(/^v/i, '').split('.').map(n => parseInt(n, 10) || 0);
+  const len = Math.max(r.length, l.length);
+  for (let i = 0; i < len; i++) {
+    if ((r[i] || 0) > (l[i] || 0)) return true;
+    if ((r[i] || 0) < (l[i] || 0)) return false;
+  }
+  return false;
+}
+
+function checkLockedUpdateOnBoot() {
+  try {
+    const raw = SafeStorage.get(KEY_REQ_UPD);
+    if (!raw) return false;
+    const locked = JSON.parse(raw);
+    if (isNewerVersion(locked.version, APP_VERSION)) {
+      showForceUpdateGate(locked, false);
+      return true;
+    } else {
+      SafeStorage.remove(KEY_REQ_UPD);
+    }
+  } catch (_) {
+    SafeStorage.remove(KEY_REQ_UPD);
+  }
+  return false;
+}
+
+async function checkForAppUpdate(silent = true) {
+  const url = (document.getElementById('updateUrlInput')?.value.trim()) || prefs.updateUrl || DEFAULT_UPDATE_URL;
+  prefs.updateUrl = url;
+  savePrefs();
+  if (!url || !navigator.onLine) {
+    if (!silent) showToast('Connect to internet to check updates');
+    return;
+  }
+  try {
+    const sep = url.includes('?') ? '&' : '?';
+    const res = await fetch(url + sep + 't=' + Date.now(), { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    if (data && data.version && isNewerVersion(data.version, APP_VERSION)) {
+      const payload = {
+        version: String(data.version),
+        apkUrl: String(data.apkUrl || ''),
+        notes: Array.isArray(data.notes) ? data.notes : ['Bug fixes & performance improvements']
+      };
+      SafeStorage.set(KEY_REQ_UPD, JSON.stringify(payload));
+      showForceUpdateGate(payload, false);
+    } else {
+      SafeStorage.remove(KEY_REQ_UPD);
+      if (!silent) showToast(`JebCheck v${APP_VERSION} is up to date`);
+    }
+  } catch (_) {
+    if (!silent) showToast('Could not fetch update info');
+  }
+}
+
+function manualCheckUpdate() {
+  checkForAppUpdate(false);
+}
+
+function showForceUpdateGate(payload, isTest) {
+  activeUpdatePayload = payload;
+  isTestUpdatePreview = !!isTest;
+
+  document.getElementById('updBadge').textContent = isTest
+    ? `PREVIEW • v${payload.version}`
+    : `UPDATE REQUIRED • v${payload.version}`;
+  document.getElementById('updTitle').textContent = prefs.lang === 'hi'
+    ? `नया अपडेट v${payload.version} आ गया है`
+    : `JebCheck v${payload.version} Available`;
+  document.getElementById('updSub').textContent = prefs.lang === 'hi'
+    ? `आप अभी v${APP_VERSION} चला रहे हैं। आगे बढ़ने के लिए नया वर्जन अपडेट करें।`
+    : `You are on v${APP_VERSION}. Please update to continue using JebCheck.`;
+
+  const notes = (payload.notes && payload.notes.length) ? payload.notes : ['New features & fixes'];
+  document.getElementById('updNotes').innerHTML = notes.map(n => `<li>${escHtml(n)}</li>`).join('');
+  document.getElementById('updActionBtn').textContent = prefs.lang === 'hi' ? 'अभी अपडेट करें' : 'Update Now';
+  document.getElementById('updTestClose').style.display = isTest ? 'block' : 'none';
+
+  document.getElementById('forceUpdateGate').classList.add('open');
+}
+
+function openTestUpdateCard() {
+  showForceUpdateGate({
+    version: '2.5',
+    apkUrl: 'https://github.com/sehan-maker/JebCheck/releases/latest/download/JebCheck-release.apk',
+    notes: [
+      'Faster startup & smoother animations',
+      'Improved Google Sheets auto-sync reliability',
+      'New offline reminder controls'
+    ]
+  }, true);
+}
+
+function closeTestUpdateCard() {
+  if (!isTestUpdatePreview) return;
+  isTestUpdatePreview = false;
+  document.getElementById('forceUpdateGate').classList.remove('open');
+}
+
+function triggerApkUpdate() {
+  if (!activeUpdatePayload || !activeUpdatePayload.apkUrl) {
+    showToast('APK download link missing in version.json');
+    return;
+  }
+  if (isTestUpdatePreview) {
+    showToast('Preview mode — real update triggers APK download');
+    return;
+  }
+  const url = activeUpdatePayload.apkUrl;
+  try {
+    if (window.AndroidBridge && typeof window.AndroidBridge.downloadAndInstall === 'function') {
+      window.AndroidBridge.downloadAndInstall(url);
+      return;
+    }
+  } catch (_) {}
+  window.open(url, '_blank');
+}
+
+/* Export / Import / Clear */
+function downloadFile(filename, content, mime) {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function exportJson() {
+  const data = JSON.stringify({ app: 'JebCheck', version: APP_VERSION, exportedAt: new Date().toISOString(), transactions }, null, 2);
+  downloadFile(`JebCheck_Backup_${getLocalDateStr()}.json`, data, 'application/json');
+  showToast('JSON backup downloaded');
+}
+
+function importJson(ev) {
+  const file = ev.target.files && ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      const arr = Array.isArray(parsed) ? parsed : parsed.transactions;
+      if (!Array.isArray(arr)) throw new Error('Bad JSON');
+      transactions = arr;
+      saveTransactions(true);
+      renderAll();
+      showToast(`Imported ${arr.length} entries`);
+    } catch (_) {
+      showToast('Invalid JSON file');
+    }
+    ev.target.value = '';
+  };
+  reader.readAsText(file);
+}
+
+function exportCsv() {
+  const header = 'ID,Date,Time,Type,Mode,Note,Amount\n';
+  const rows = transactions.map(tx =>
+    [tx.id, tx.date, tx.time, tx.type, tx.mode, `"${String(tx.note || '').replace(/"/g, '""')}"`, tx.amount].join(',')
+  ).join('\n');
+  downloadFile(`JebCheck_${getLocalDateStr()}.csv`, header + rows, 'text/csv;charset=utf-8');
+  showToast('CSV exported');
+}
+
+function confirmLoadSample() {
+  transactions = buildSampleData();
+  saveTransactions(false);
+  renderAll();
+  showToast('Sample data loaded');
+}
+
+function clearAllData() {
+  const btn = document.getElementById('clearAllBtn');
+  if (clearConfirmStep === 0) {
+    clearConfirmStep = 1;
+    btn.textContent = prefs.lang === 'hi' ? 'पक्का? फिर से दबाएं' : 'Tap again to Clear All';
+    setTimeout(() => {
+      clearConfirmStep = 0;
+      btn.textContent = t('clearAll');
+    }, 3500);
+    return;
+  }
+  clearConfirmStep = 0;
+  btn.textContent = t('clearAll');
+  transactions = [];
+  SafeStorage.set(KEY_SEEDED, '1');
+  saveTransactions(true);
+  renderAll();
+  showToast('All entries cleared');
+}
+
+/* Toast */
+function showToast(msg, withUndo = false) {
+  const el = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  document.getElementById('toastUndo').style.display = withUndo ? 'inline-block' : 'none';
+  el.classList.add('show');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(hideToast, 4000);
+}
+function hideToast() {
+  document.getElementById('toast').classList.remove('show');
+}
+
+/* Pager & Swipe */
+function goToTab(idx) {
+  currentTab = Math.max(0, Math.min(2, idx));
+  document.getElementById('pagerTrack').style.transform = `translate3d(-${currentTab * 33.333333}%, 0, 0)`;
+  for (let i = 0; i < 3; i++) {
+    document.getElementById('nav' + i).classList.toggle('active', i === currentTab);
+  }
+  if (currentTab === 1) renderBill();
+}
+
+function initSwipePager() {
+  const viewport = document.getElementById('pagerViewport');
+  const track = document.getElementById('pagerTrack');
+  let startX = 0, startY = 0, tracking = false, horizontal = false, width = 1;
+
+  viewport.addEventListener('touchstart', e => {
+    if (e.touches.length !== 1) return;
+    if (e.target.closest('input, textarea, button, select, .modal-backdrop, .cal-cell, .chart-bar-hit')) return;
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+    width = viewport.clientWidth || 1;
+    tracking = true;
+    horizontal = false;
+  }, { passive: true });
+
+  viewport.addEventListener('touchmove', e => {
+    if (!tracking || e.touches.length !== 1) return;
+    const dx = e.touches[0].clientX - startX;
+    const dy = e.touches[0].clientY - startY;
+    if (!horizontal) {
+      if (Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+        horizontal = true;
+        track.classList.add('dragging');
+      } else if (Math.abs(dy) > 14) {
+        tracking = false;
+        return;
+      } else {
+        return;
+      }
+    }
+    const basePx = -currentTab * width;
+    let nextPx = basePx + dx;
+    if (nextPx > 0) nextPx *= 0.25;
+    if (nextPx < -2 * width) nextPx = -2 * width + (nextPx + 2 * width) * 0.25;
+    track.style.transform = `translate3d(${nextPx}px, 0, 0)`;
+  }, { passive: true });
+
+  function finishSwipe(endX) {
+    if (!tracking) return;
+    tracking = false;
+    track.classList.remove('dragging');
+    if (horizontal) {
+      const dx = endX - startX;
+      if (dx < -width * 0.22 && currentTab < 2) currentTab++;
+      else if (dx > width * 0.22 && currentTab > 0) currentTab--;
+      goToTab(currentTab);
+    }
+    horizontal = false;
+  }
+
+  viewport.addEventListener('touchend', e => {
+    finishSwipe(e.changedTouches[0]?.clientX ?? startX);
+  }, { passive: true });
+
+  viewport.addEventListener('touchcancel', () => {
+    tracking = false;
+    horizontal = false;
+    track.classList.remove('dragging');
+    goToTab(currentTab);
+  }, { passive: true });
+}
+
+/* Splash & Boot */
+function hideSplash() {
+  const s = document.getElementById('splash');
+  if (s) s.classList.add('hide');
+  if (splashTimer) { clearTimeout(splashTimer); splashTimer = null; }
+}
+
+window.addEventListener('online', () => {
+  checkForAppUpdate(true);
+  if (prefs.syncUrl && prefs.pendingSync > 0) syncToGoogleSheet(true);
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+  try {
+    loadState();
+    initSwipePager();
+    renderAll();
+    goToTab(0);
+    splashTimer = setTimeout(() => {
+      hideSplash();
+      const locked = checkLockedUpdateOnBoot();
+      if (!locked) checkForAppUpdate(true);
+    }, 1550);
+  } catch (err) {
+    hideSplash();
+    console.error(err);
+  }
+});
+</script>
+</body>
+</html>
