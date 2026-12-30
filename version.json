@@ -1,8 +1,10 @@
 {
-  "version": "2.5",
+  "version": "3.0",
   "apkUrl": "https://github.com/sehan-maker/JebCheck/releases/latest/download/JebCheck-release.apk",
   "notes": [
-    "New JebCheck emerald rupee app icon added",
-    "Updated to v2.5"
+    "Multiple Profiles & Smart Udhari (Diya/Liya) added",
+    "Native PDF Save & WhatsApp Share for Hisab and Udhari",
+    "1-Button Phone Safe-Folder Auto-Backup (7-day vault)",
+    "Pure Native APK Settings, First-Start Guide & Splash Timing"
   ]
 }
